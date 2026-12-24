@@ -95,7 +95,7 @@
 
 This report specifies \textbf{Timaeus Perturbation Prediction} (\texttt{timaeus\_pp}), the perturbation-prediction instantiation of \textbf{Timaeus}, a general dual-operator framework currently in preparation. Fit solely on \texttt{de\_train.h5ad} without test-target pseudolabels, the full model (\textbf{Timaeus+}) fuses a fast statistical core (\textbf{Timaeus}, weight $0.55$; Wiener-shrunk multi-view SVD ridge plus exponential cosine kernel) with a conditional flow residual branch ($w_{\mathrm{flow}} = 0.45$) trained in Gaussian-probit normal-score space inside a frozen spectral chart.
 
-On the full official \texttt{neurips-2023-data} split (matching OpenProblems \texttt{v1.0.0} controls to $0.0000$), standalone \textbf{Timaeus} ($w_{\mathrm{flow}} = 0.0$) reaches $\mathrm{MRRMSE} = 0.7741$ in $3.48$\,s native CPU ($6.1$\,s in official \texttt{linux/amd64} Viash Docker), matching \texttt{scape} without PyTorch. Full \textbf{Timaeus+} reaches $0.7669$ native CPU ($34.39$\,s, $1.55$\,GiB RSS) and $0.7674$ in Viash Docker ($138.1$\,s under x86\_64 emulation). It improves over the statistical core on $62/76$ test compounds ($p = 1.08 \times 10^{-5}$) and $49/61$ on 5-fold CV ($p = 9.5 \times 10^{-6}$). Truncating rank-16 flow adapters to effective rank-4 via SVD does not improve \texttt{MRRMSE} ($+0.0007$, $p = 0.1538$).
+On the full official \texttt{neurips-2023-data} split (matching OpenProblems \texttt{v1.0.0} controls to $0.0000$), standalone \textbf{Timaeus} ($w_{\mathrm{flow}} = 0.0$) reaches $\mathrm{MRRMSE} = 0.7741$ (Overall $0.4419$) in $3.48$\,s on a MacBook Pro (Apple M4 Max, 2 CPU threads; $6.1$\,s in official \texttt{linux/amd64} Viash Docker), matching \texttt{scape} on \texttt{MRRMSE} without PyTorch. Full \textbf{Timaeus+} reaches $\mathrm{MRRMSE} = 0.7669$ (Overall $0.4549$ vs.\ \texttt{scape} $0.4456$) natively ($34.39$\,s, $1.55$\,GiB peak RSS) and $0.7674$ (Overall $0.4543$) in Viash Docker ($138.1$\,s under x86\_64 emulation). It improves over the statistical core on $62/76$ test compounds ($p = 1.08 \times 10^{-5}$) and $49/61$ on 5-fold CV ($p = 9.5 \times 10^{-6}$). Truncating rank-16 flow adapters to effective rank-4 via SVD does not improve \texttt{MRRMSE} ($+0.0007$, $p = 0.1538$).
 \end{abstract}
 
 % ============================================================================
@@ -178,35 +178,35 @@ Our evaluation harness reproduces the published OpenProblems \texttt{v1.0.0} con
 
 To test design choices without touching \texttt{de\_test.h5ad}, we partition all $119$ non-control \texttt{B} and \texttt{Myeloid} rows in \texttt{de\_train.h5ad} into $5$ amplitude-stratified compound folds ($61$ unique compounds), stripping held-out single-cell metadata and refitting both branches from scratch per fold. Fusing both branches (\textbf{Timaeus+}) lowers 5-fold CV \texttt{MRRMSE} by $\Delta = -0.0139$ relative to the standalone \textbf{Timaeus} core ($95\%$ CI $[-0.0215, -0.0072]$, cluster-bootstrap $p = 0.0002$, compound Wilcoxon $p = 9.5 \times 10^{-6}$, lower error on $49/61$ compounds; Table~\ref{tab:main}).
 
-Inside the official \texttt{openproblems/base\_python:1} container (\texttt{linux/amd64}), \texttt{viash 0.9.4 test} passed $1/1$ schema and execution checks ($26.1$\,s for the 1-seed test default). Table~\ref{tab:main} unifies our 5-fold CV, held-out \texttt{de\_test.h5ad} native CPU and Viash Docker runs, and the published OpenProblems \texttt{v1.0.0} reference entries. Without neural training, standalone \textbf{Timaeus} ($w_{\mathrm{flow}} = 0.0$) reproduces identically across native arm64 ($3.48$\,s) and \texttt{linux/amd64} Docker ($6.1$\,s), matching the point estimate of the strongest published inductive baseline, \texttt{scape} \citep{romerotapiador2025scape}. Full 5-seed \textbf{Timaeus+} achieves better point estimates than \texttt{scape}, \texttt{lstm\_gru\_cnn\_ensemble}, and \texttt{py\_boost} \citep{iosipoi2022sketchboost} across all metrics in Table~\ref{tab:main}; the $0.0005$ gap between native arm64 ($0.7669$) and \texttt{linux/amd64} Docker ($0.7674$) reflects cross-architecture FP32 reduction ordering in PyTorch. Only transductive \texttt{nn\_retraining\_with\_pseudolabels} reports a lower point estimate.
+Inside the official \texttt{openproblems/base\_python:1} container (\texttt{linux/amd64}), \texttt{viash 0.9.4 test} passed $1/1$ schema and execution checks ($26.1$\,s for the 1-seed test default). Table~\ref{tab:main} unifies our 5-fold CV, held-out \texttt{de\_test.h5ad} native CPU (MacBook Pro, Apple M4 Max, \texttt{OMP\_NUM\_THREADS=2}) and Viash Docker runs, and the published OpenProblems \texttt{v1.0.0} reference entries, including the control-scaled OpenProblems \texttt{Overall} score across all five metrics (verified to $6 \times 10^{-5}$ against the published website JSON). Without neural training, standalone \textbf{Timaeus} ($w_{\mathrm{flow}} = 0.0$) reproduces identically across native arm64 ($3.48$\,s) and \texttt{linux/amd64} Docker ($6.1$\,s), matching the \texttt{MRRMSE} point estimate of the strongest published inductive baseline, \texttt{scape} \citep{romerotapiador2025scape}. Full 5-seed \textbf{Timaeus+} reaches Overall $0.4549$ natively ($0.4543$ in Docker), $+0.0093$ ($+0.0087$) above \texttt{scape} ($0.4456$), achieving better point estimates than \texttt{scape}, \texttt{lstm\_gru\_cnn\_ensemble}, and \texttt{py\_boost} \citep{iosipoi2022sketchboost} across all metrics in Table~\ref{tab:main}; the $0.0005$ \texttt{MRRMSE} gap between native arm64 ($0.7669$) and \texttt{linux/amd64} Docker ($0.7674$) reflects cross-architecture FP32 reduction ordering in PyTorch. Only transductive \texttt{nn\_retraining\_with\_pseudolabels} ($0.4652$) reports a higher Overall score.
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Unified benchmark and ablation table on official \texttt{neurips-2023-data} (\texttt{de\_test.h5ad}, $n = 151$ rows, $76$ compounds; 5-fold CV on \texttt{de\_train}, $61$ compounds).} Upstream runtimes and RAM were measured on Seqera Cloud and are not hardware-matched to local 2-thread CPU or emulated x86\_64 Docker runs.}
+\caption{\textbf{Unified benchmark and ablation table on official \texttt{neurips-2023-data} (\texttt{de\_test.h5ad}, $n = 151$ rows, $76$ compounds; 5-fold CV on \texttt{de\_train}, $61$ compounds).} \texttt{Overall} is the exact OpenProblems \texttt{v1.0.0} control-scaled mean across all five metrics. Local runs used a MacBook Pro (Apple M4 Max, 2 CPU threads); upstream runtimes were measured on Seqera Cloud and are not hardware-matched. Un-truncated rank-16 ablations ran in-process under identical step budgets.}
 \label{tab:main}
 \resizebox{\textwidth}{!}{%
 \footnotesize
-\begin{tabular}{@{}llrrrrrl@{}}
+\begin{tabular}{@{}llrrrrrrl@{}}
 \toprule
-\textbf{Method / Arm} & \textbf{Regime} & \textbf{CV} $\downarrow$ & \textbf{MRRMSE} $\downarrow$ & \textbf{MAE} $\downarrow$ & \textbf{Pearson} $\uparrow$ & \textbf{Cosine} $\uparrow$ & \textbf{Wall Time / RAM} \\
+\textbf{Method / Arm} & \textbf{Regime} & \textbf{Overall} $\uparrow$ & \textbf{CV} $\downarrow$ & \textbf{MRRMSE} $\downarrow$ & \textbf{MAE} $\downarrow$ & \textbf{Pearson} $\uparrow$ & \textbf{Cosine} $\uparrow$ & \textbf{Wall Time / RAM} \\
 \midrule
-\multicolumn{8}{@{}l}{\emph{Published OpenProblems v1.0.0 Reference}} \\
-\texttt{nn\_retraining\_pseudolabels} & Transductive & --- & 0.7562 & 0.5464 & 0.4909 & 0.4941 & 2,546\,s / 52.7\,GB \emph{(Cloud)} \\
-\texttt{scape} \citep{romerotapiador2025scape} & Inductive & --- & 0.7748 & 0.5722 & 0.4728 & 0.4758 & 8,392\,s / 44.2\,GB \emph{(Cloud)} \\
-\texttt{lstm\_gru\_cnn\_ensemble} & Inductive & --- & 0.7921 & 0.5756 & 0.4514 & 0.4552 & 6,026\,s / 50.3\,GB \emph{(Cloud)} \\
-\texttt{py\_boost} \citep{iosipoi2022sketchboost} & Inductive & --- & 0.7957 & 0.5609 & 0.4607 & 0.4638 & 151\,s / 22.2\,GB \emph{(Cloud)} \\
+\multicolumn{9}{@{}l}{\emph{Published OpenProblems v1.0.0 Reference}} \\
+\texttt{nn\_retraining\_pseudolabels} & Transductive & 0.4652 & --- & 0.7562 & 0.5464 & 0.4909 & 0.4941 & 2,546\,s / 52.7\,GB \emph{(Cloud)} \\
+\texttt{scape} \citep{romerotapiador2025scape} & Inductive & 0.4456 & --- & 0.7748 & 0.5722 & 0.4728 & 0.4758 & 8,392\,s / 44.2\,GB \emph{(Cloud)} \\
+\texttt{py\_boost} \citep{iosipoi2022sketchboost} & Inductive & 0.4395 & --- & 0.7957 & 0.5609 & 0.4607 & 0.4638 & 151\,s / 22.2\,GB \emph{(Cloud)} \\
+\texttt{lstm\_gru\_cnn\_ensemble} & Inductive & 0.4306 & --- & 0.7921 & 0.5756 & 0.4514 & 0.4552 & 6,026\,s / 50.3\,GB \emph{(Cloud)} \\
 \midrule
-\multicolumn{8}{@{}l}{\emph{Timaeus Perturbation Prediction (Shipped Component)}} \\
-Timaeus core ($w_{\mathrm{flow}} = 0.0$) & Inductive & 0.8548 & 0.7741 & 0.5675 & 0.4644 & 0.4668 & 3.5\,s CPU / 6.1\,s Docker \\
+\multicolumn{9}{@{}l}{\emph{Timaeus Perturbation Prediction (Shipped Component, MacBook Pro Apple M4 Max)}} \\
+Timaeus core ($w_{\mathrm{flow}} = 0.0$) & Inductive & 0.4419 & 0.8548 & 0.7741 & 0.5675 & 0.4644 & 0.4668 & 3.5\,s CPU / 6.1\,s Docker \\
 \rowcolor{HighlightTint}
-\textbf{Timaeus+ (5-seed, native CPU)} & \textbf{Inductive} & \textbf{0.8409} & \textbf{0.7669} & \textbf{0.5536} & \textbf{0.4790} & \textbf{0.4816} & \textbf{34.4\,s / 1.55\,GiB \emph{(CPU)}} \\
+\textbf{Timaeus+ (5-seed, native CPU)} & \textbf{Inductive} & \textbf{0.4549} & \textbf{0.8409} & \textbf{0.7669} & \textbf{0.5536} & \textbf{0.4790} & \textbf{0.4816} & \textbf{34.4\,s / 1.55\,GiB \emph{(CPU)}} \\
 \rowcolor{HighlightTint}
-\textbf{Timaeus+ (5-seed, Viash Docker)} & \textbf{Inductive} & --- & \textbf{0.7674} & \textbf{0.5542} & \textbf{0.4784} & \textbf{0.4810} & \textbf{138.1\,s \emph{(x86\_64 Docker)}} \\
+\textbf{Timaeus+ (5-seed, Viash Docker)} & \textbf{Inductive} & \textbf{0.4543} & --- & \textbf{0.7674} & \textbf{0.5542} & \textbf{0.4784} & \textbf{0.4810} & \textbf{138.1\,s \emph{(x86\_64 Docker)}} \\
 \midrule
-\multicolumn{8}{@{}l}{\emph{Single-Variable Ablations (Native CPU, 5-Seed)}} \\
-Flow only (rank-4 SVD) & Inductive & 0.8626 & 0.7901 & 0.5643 & 0.4484 & 0.4511 & 36.7\,s / 1.55\,GiB \\
-Flow only (rank-16 un-trunc) & Inductive & 0.8599 & 0.7873 & 0.5640 & 0.4531 & 0.4557 & in-process \\
-Timaeus+ (rank-16 un-trunc) & Inductive & 0.8401 & 0.7661 & 0.5540 & 0.4799 & 0.4824 & in-process \\
+\multicolumn{9}{@{}l}{\emph{Single-Variable Ablations (Native CPU, 5-Seed)}} \\
+Flow only (rank-4 SVD) & Inductive & 0.4320 & 0.8626 & 0.7901 & 0.5643 & 0.4484 & 0.4511 & 36.7\,s / 1.55\,GiB \\
+Flow only (rank-16 un-trunc) & Inductive & 0.4351 & 0.8599 & 0.7873 & 0.5640 & 0.4531 & 0.4557 & in-process (same budget) \\
+Timaeus+ (rank-16 un-trunc) & Inductive & 0.4554 & 0.8401 & 0.7661 & 0.5540 & 0.4799 & 0.4824 & in-process (same budget) \\
 \bottomrule
 \end{tabular}%
 }

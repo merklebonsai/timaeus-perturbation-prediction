@@ -140,21 +140,21 @@ Across the 5 individual seeds on `de_test.h5ad`, single-seed `timaeus_pp` achiev
 For context only, the table below lists the published aggregate scores and Seqera Cloud resource measurements from the [OpenProblems `v1.0.0` benchmark table](https://openproblems.bio/benchmarks/perturbation_prediction/?version=v1.0.0) alongside our local `timaeus_pp` runs. **Important methodological caveats**:
 
 - **No official rank claim**: `timaeus_pp` has been evaluated locally against `de_test.h5ad`, not yet submitted to and executed on the upstream OpenProblems Seqera Cloud workflow.
-- **No cross-hardware speedup ratio**: Upstream durations and peak memory were measured on Seqera Cloud containers and are **not hardware-matched** to local Apple Silicon CPU timings (`34.39s`, `1,587.6 MiB` / `1.55 GiB` peak RSS).
-- **Point-estimate reference only vs `scape`**: The comparison between `timaeus_pp` (`0.7669`) and published `scape` (`0.7748`) is strictly a point-estimate reference without paired predictions; a paired compound-cluster significance test requires `scape`'s `151 x 5,317` per-row prediction matrix, which is not distributed in the upstream aggregate leaderboard table.
+- **No cross-hardware speedup ratio**: Upstream durations and peak memory were measured on Seqera Cloud containers and are **not hardware-matched** to local MacBook Pro (Apple M4 Max, 2 CPU threads) timings (`34.39s`, `1,587.6 MiB` / `1.55 GiB` peak RSS).
+- **Point-estimate reference only vs `scape`**: The comparison between `timaeus_pp` (`0.7669`, Overall `0.4549`) and published `scape` (`0.7748`, Overall `0.4456`) is strictly a point-estimate reference without paired predictions; a paired compound-cluster significance test requires `scape`'s `151 x 5,317` per-row prediction matrix, which is not distributed in the upstream aggregate leaderboard table.
 
-| Method | Source & Evaluation Regime | `MRRMSE` ($\downarrow$) | `MAE` ($\downarrow$) | `Pearson` ($\uparrow$) | `Spearman` ($\uparrow$) | `Cosine` ($\uparrow$) | Reported Wall Time & Peak RAM (Note Hardware) |
-|---|---|---:|---:|---:|---:|---:|---|
-| `nn_retraining_with_pseudolabels` | Upstream `v1.0.0` (transductive test pseudolabels) | `0.7562` | `0.5464` | `0.4909` | `0.4627` | `0.4941` | `2,546s`, `52.7 GB` *(Seqera Cloud, unmatched)* |
-| **`timaeus_pp` (`--n_seeds 5`, default)** | **Local CLI (`script.py`, `viash_timaeus`)** | **`0.7669`** | **`0.5536`** | **`0.4790`** | **`0.4508`** | **`0.4816`** | **`34.39s`, `1,587.6 MiB` (`1.55 GiB`) RSS *(local 2-thread CPU)*** |
-| **`timaeus_pp` (`--n_seeds 5`, Viash Docker)** | **Official Viash container (`linux/amd64`, `openproblems/base_python:1`)** | **`0.7674`** | **`0.5542`** | **`0.4784`** | **`0.4503`** | **`0.4810`** | **`138.1s` *(local x86_64 Docker emulation, 2 threads)*** |
-| `timaeus_pp` (`--n_seeds 1`, CI fast) | Local CLI (`script.py`, `viash_timaeus`) | `0.7673` | `0.5537` | `0.4769` | `0.4490` | `0.4795` | `9.94s`, `1,565.1 MiB` (`1.53 GiB`) RSS *(local 2-thread CPU)* |
-| `Timaeus` core only (`--flow_weight 0.0`, Local / Docker) | Local CLI & Viash Docker (`linux/amd64`) | `0.7741` | `0.5675` | `0.4644` | `0.4353` | `0.4668` | `3.48s` native / `6.1s` Docker, `1,291.5 MiB` RSS |
-| `scape` | Upstream `v1.0.0` (inductive) | `0.7748` | `0.5722` | `0.4728` | `0.4417` | `0.4758` | `8,392s`, `44.2 GB` *(Seqera Cloud, unmatched)* |
-| `lstm_gru_cnn_ensemble` | Upstream `v1.0.0` (inductive) | `0.7921` | `0.5756` | `0.4514` | `0.4247` | `0.4552` | `6,026s`, `50.3 GB` *(Seqera Cloud, unmatched)* |
-| `py_boost` | Upstream `v1.0.0` (inductive) | `0.7957` | `0.5609` | `0.4607` | `0.4390` | `0.4638` | `151s`, `22.2 GB` *(Seqera Cloud, unmatched)* |
-| `mean_per_cell_type_and_gene` | Upstream `v1.0.0` (control; local parity verified) | `0.8925` | `0.6437` | `0.2972` | `0.2806` | `0.3017` | `3.0s`, `5.7 GB` *(Seqera Cloud, unmatched)* |
-| `zeros` | Upstream `v1.0.0` (control; local parity verified) | `0.9179` | `0.6351` | `0.0000` | `0.0000` | `0.0000` | `5.8s`, `5.8 GB` *(Seqera Cloud, unmatched)* |
+| Method | Source & Evaluation Regime | `Overall` ($\uparrow$) | `MRRMSE` ($\downarrow$) | `MAE` ($\downarrow$) | `Pearson` ($\uparrow$) | `Spearman` ($\uparrow$) | `Cosine` ($\uparrow$) | Reported Wall Time & Peak RAM (Note Hardware) |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| `nn_retraining_with_pseudolabels` | Upstream `v1.0.0` (transductive test pseudolabels) | `0.4652` | `0.7562` | `0.5464` | `0.4909` | `0.4627` | `0.4941` | `2,546s`, `52.7 GB` *(Seqera Cloud, unmatched)* |
+| **`timaeus_pp` (`--n_seeds 5`, default)** | **Local CLI (`script.py`, MacBook Pro M4 Max)** | **`0.4549`** | **`0.7669`** | **`0.5536`** | **`0.4790`** | **`0.4508`** | **`0.4816`** | **`34.39s`, `1,587.6 MiB` (`1.55 GiB`) RSS *(2-thread CPU)*** |
+| **`timaeus_pp` (`--n_seeds 5`, Viash Docker)** | **Official Viash container (`linux/amd64`, `openproblems/base_python:1`)** | **`0.4543`** | **`0.7674`** | **`0.5542`** | **`0.4784`** | **`0.4503`** | **`0.4810`** | **`138.1s` *(x86_64 Docker emulation, 2 threads)*** |
+| `timaeus_pp` (`--n_seeds 1`, CI fast) | Local CLI (`script.py`, MacBook Pro M4 Max) | `0.4536` | `0.7673` | `0.5537` | `0.4769` | `0.4490` | `0.4795` | `9.94s`, `1,565.1 MiB` (`1.53 GiB`) RSS *(2-thread CPU)* |
+| `scape` | Upstream `v1.0.0` (inductive) | `0.4456` | `0.7748` | `0.5722` | `0.4728` | `0.4417` | `0.4758` | `8,392s`, `44.2 GB` *(Seqera Cloud, unmatched)* |
+| `Timaeus` core only (`--flow_weight 0.0`, Local / Docker) | Local CLI & Viash Docker (`linux/amd64`) | `0.4419` | `0.7741` | `0.5675` | `0.4644` | `0.4353` | `0.4668` | `3.48s` native / `6.1s` Docker, `1,291.5 MiB` RSS |
+| `py_boost` | Upstream `v1.0.0` (inductive) | `0.4395` | `0.7957` | `0.5609` | `0.4607` | `0.4390` | `0.4638` | `151s`, `22.2 GB` *(Seqera Cloud, unmatched)* |
+| `lstm_gru_cnn_ensemble` | Upstream `v1.0.0` (inductive) | `0.4306` | `0.7921` | `0.5756` | `0.4514` | `0.4247` | `0.4552` | `6,026s`, `50.3 GB` *(Seqera Cloud, unmatched)* |
+| `mean_per_cell_type_and_gene` | Upstream `v1.0.0` (control; local parity verified) | `0.3113` | `0.8925` | `0.6437` | `0.2972` | `0.2806` | `0.3017` | `3.0s`, `5.7 GB` *(Seqera Cloud, unmatched)* |
+| `zeros` | Upstream `v1.0.0` (control; local parity verified) | `0.0000` | `0.9179` | `0.6351` | `0.0000` | `0.0000` | `0.0000` | `5.8s`, `5.8 GB` *(Seqera Cloud, unmatched)* |
 
 ---
 
