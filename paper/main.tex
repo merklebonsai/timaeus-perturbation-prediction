@@ -236,6 +236,16 @@ Figure~\ref{fig:compounds} isolates where the gains come from and where error co
 
 Pairing a fast Wiener-filtered spectral/kernel core with a frozen-chart conditional flow residual branch provides a lightweight, deterministic inductive solution for cross-lineage chemical perturbation prediction on CPU. Improving prediction accuracy on high-variance myeloid responses remains the main open bottleneck. All code, unit tests (verified on GitHub Actions CI), exact dataset \texttt{SHA-256} digests, and the standalone Viash component are open-sourced at \url{https://github.com/merklebonsai/timaeus-perturbation-prediction} and permanently archived at Zenodo (\url{https://doi.org/10.5281/zenodo.25614320}).
 
+\begingroup
+\small
+\setstretch{1.06}
+\section*{A Note on AI Usage}
+
+This technical report, its accompanying code, and its verification harness were developed in close collaboration with AI assistants inside Google Antigravity (specifically \textbf{Carbon} and \textbf{Neon} models). In addition, \textbf{Astra~6.3} was used as an independent cross-model critical reviewer across multi-pass mathematical, code-parity, and claim-evidence audits prior to release.
+
+The final English prose of this report was drafted and assembled from iterative working drafts and experimental logs by the AI assistant under human direction. Automated AI-text detectors will therefore likely score portions of the wording as AI-written; we disclose this directly rather than attempting to obscure it. All research framing, architectural constraints, negative-ablation reporting, and final review decisions rest with the human authors, and every empirical claim is independently verifiable by running the archived standalone Viash component and verification suite (\url{https://doi.org/10.5281/zenodo.25614320}).
+\endgroup
+
 {\small
 \bibliographystyle{plainnat}
 \bibliography{references}
