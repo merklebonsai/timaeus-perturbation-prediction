@@ -68,8 +68,8 @@ methods = [
     ("lstm_gru_cnn (v1.0.0 inductive)", 0.7921, None, SLATE, "upstream"),
     ("scape (v1.0.0 best inductive)", 0.7748, None, "#334155", "upstream"),
     ("Timaeus core (w=0.0, 3.5s CPU)", core_te, core_ci, TEAL, "ours_core"),
-    ("Timaeus+ (v0.1.0 Viash Docker)", 0.7674, None, PRIMARY_LIGHT, "ours_docker"),
     ("Timaeus+ (v0.1.1 CPU, 5-seed)", plus_te, plus_ci, PRIMARY, "ours"),
+    ("Timaeus+ (v0.1.1 Viash Docker)", 0.7657, None, PRIMARY_LIGHT, "ours_docker"),
     ("nn_retraining* (transductive)", 0.7562, None, AMBER, "transductive"),
 ]
 
@@ -255,15 +255,15 @@ draw_box(0.15, 1.05, 1.85, 1.55, "Observed Inputs", "de_train.h5ad\n(T / NK sour
 
 draw_box(2.55, 2.00, 4.75, 1.38, "Timaeus Statistical Core (w = 0.55; standalone 3.5s CPU)",
          "1. Unweighted shared-anchor mean background offset\n"
-         "2. Multi-view Wiener-shrunk SVD (K = 48): soft_t + DE + logFC\n"
-         "3. Ridge spectral residual map + exp. cosine kernel + LOO amplitude calibration",
+         "2. Truncated SVD (K = 48) with empirical shrinkage on soft_t + DE + logFC\n"
+         "3. Ridge residual regression + cosine similarity kernel + LOO scalar calibration",
          fc="#F0FDFA", ec=TEAL, title_col=TEAL)
 
-draw_box(2.55, 0.20, 4.75, 1.52, "Conditional Flow Residual Branch (w = 0.45; 5-seed CPU ensemble)",
-         "1. Gaussian probit transform $\\rightarrow$ frozen zero-pinned spectral codec (K = 64)\n"
-         "2. Source-lineage straight conditional flow $z_t = (1-t)z_0 + t z_1$ (700 steps)\n"
-         "3. Target-lineage rank-16 LoRA (eval-mode velocity anchor) $\\rightarrow$ rank-4 SVD\n"
-         "4. 10%-budget (60-step) rowwise-RMSE readout interface calibration",
+draw_box(2.55, 0.20, 4.75, 1.52, "Flow-Matching MLP Branch (w = 0.45; 5-seed CPU ensemble)",
+         "1. Normal-score transform $\\rightarrow$ fixed 64-D SVD-initialized autoencoder\n"
+         "2. Source-lineage flow-matching MLP $z_t = (1-t)z_0 + t z_1$ (700 steps)\n"
+         "3. Target-lineage rank-16 LoRA (velocity anchor) $\\rightarrow$ rank-4 SVD\n"
+         "4. 10%-budget (60-step) rowwise-RMSE readout calibration",
          fc=TINT, ec=PRIMARY, title_col=PRIMARY)
 
 draw_box(7.85, 0.90, 2.50, 1.85, "Convex Fusion & Output",

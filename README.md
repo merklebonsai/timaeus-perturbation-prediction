@@ -149,10 +149,10 @@ For context only, the table below lists the published aggregate scores and Seqer
 |---|---|---:|---:|---:|---:|---:|---:|---|
 | `nn_retraining_with_pseudolabels` | Upstream `v1.0.0` (transductive test pseudolabels) | `0.4652` | `0.7562` | `0.5464` | `0.4909` | `0.4627` | `0.4941` | `2,546s`, `52.7 GB` *(Seqera Cloud, unmatched)* |
 | **`timaeus_pp` (`--n_seeds 5`, default)** | **Local CLI (`script.py`, MacBook Pro M4 Max)** | **`0.4550`** | **`0.7662`** | **`0.5534`** | **`0.4789`** | **`0.4511`** | **`0.4816`** | **`33.47s`, `1,596.3 MiB` (`1.56 GiB`) RSS *(2-thread CPU)*** |
-| `timaeus_pp` (`--n_seeds 5`, `v0.1.0` Viash Docker) | Official Viash container (`linux/amd64`, `openproblems/base_python:1`) | `0.4543` | `0.7674` | `0.5542` | `0.4784` | `0.4503` | `0.4810` | `138.1s` *(x86_64 Docker emulation, 2 threads)* |
+| **`timaeus_pp` (`--n_seeds 5`, `v0.1.1` Viash Docker)** | **Official Viash container (`linux/amd64`, `openproblems/base_python:1`)** | **`0.4555`** | **`0.7657`** | **`0.5529`** | **`0.4793`** | **`0.4515`** | **`0.4820`** | **`105.4s` *(x86_64 Docker emulation, 2 threads)*** |
 | `timaeus_pp` (`--n_seeds 1`, CI fast) | Local CLI (`script.py`, MacBook Pro M4 Max) | `0.4540` | `0.7670` | `0.5540` | `0.4774` | `0.4500` | `0.4800` | `9.73s`, `1,579.6 MiB` (`1.54 GiB`) RSS *(2-thread CPU)* |
 | `scape` | Upstream `v1.0.0` (inductive) | `0.4456` | `0.7748` | `0.5722` | `0.4728` | `0.4417` | `0.4758` | `8,392s`, `44.2 GB` *(Seqera Cloud, unmatched)* |
-| `Timaeus` core only (`--flow_weight 0.0`, Local) | Local CLI (`script.py`, MacBook Pro M4 Max) | `0.4429` | `0.7714` | `0.5658` | `0.4647` | `0.4357` | `0.4673` | `3.52s` native, `1,292.0 MiB` RSS |
+| `Timaeus` core only (`--flow_weight 0.0`, Local / Docker) | Local CLI & Viash Docker (`linux/amd64`) | `0.4429` | `0.7714` | `0.5658` | `0.4647` | `0.4357` | `0.4673` | `3.52s` native / `8.22s` Docker, `1,292.0 MiB` RSS |
 | `py_boost` | Upstream `v1.0.0` (inductive) | `0.4395` | `0.7957` | `0.5609` | `0.4607` | `0.4390` | `0.4638` | `151s`, `22.2 GB` *(Seqera Cloud, unmatched)* |
 | `lstm_gru_cnn_ensemble` | Upstream `v1.0.0` (inductive) | `0.4306` | `0.7921` | `0.5756` | `0.4514` | `0.4247` | `0.4552` | `6,026s`, `50.3 GB` *(Seqera Cloud, unmatched)* |
 | `mean_per_cell_type_and_gene` | Upstream `v1.0.0` (control; local parity verified) | `0.3113` | `0.8925` | `0.6437` | `0.2972` | `0.2806` | `0.3017` | `3.0s`, `5.7 GB` *(Seqera Cloud, unmatched)* |
