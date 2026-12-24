@@ -12,7 +12,7 @@ authors:
     affiliation: "Independent researcher, Here.build"
     email: "v@here.build"
 repository-code: "https://github.com/merklebonsai/timaeus-perturbation-prediction"
-doi: "10.5281/zenodo.25614320"
+doi: "10.5281/zenodo.25614319"
 license: MIT
-version: "0.1.0"
-date-released: "2026-12-24"
+version: "0.1.1"
+date-released: "2026-12-25"
