@@ -177,5 +177,5 @@ Copy `viash_component/timaeus_pp/` (`config.vsh.yaml` + `script.py`) into `openp
 
 ## 8. Authors & Contact
 
-- **Merkle, B.** — Independent researcher, Here.build; [x.com/merkle_bonsai](https://x.com/merkle_bonsai); Immunefi top-40 whitehat (ethical hacker); email: `merklebonsai@pm.me`
+- **Merkle, B.** — Independent researcher, Here.build; [x.com/merkle_bonsai](https://x.com/merkle_bonsai); Immunefi top-50 whitehat (ethical hacker); email: `merklebonsai@pm.me`
 - **Vsevolod Rodionov** — Independent researcher, Here.build; email: `v@here.build`
