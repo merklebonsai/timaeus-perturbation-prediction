@@ -39,7 +39,8 @@ description: |
   and generic fallbacks for other cell-type splits).
 references:
   doi:
-    - 10.5281/zenodo.25614320
+    - 10.5281/zenodo.25614459
+    - 10.5281/zenodo.25614319
 links:
   repository: https://github.com/merklebonsai/timaeus-perturbation-prediction
 arguments:

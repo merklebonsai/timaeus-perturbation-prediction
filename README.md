@@ -1,6 +1,6 @@
 # Timaeus Perturbation Prediction (`timaeus_pp`) — OpenProblems `task_perturbation_prediction` (`v1.0.0`)
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25614320.svg)](https://doi.org/10.5281/zenodo.25614320) [![CI](https://github.com/merklebonsai/timaeus-perturbation-prediction/actions/workflows/ci.yml/badge.svg)](https://github.com/merklebonsai/timaeus-perturbation-prediction/actions/workflows/ci.yml)
+[![Technical Report DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25614459.svg)](https://doi.org/10.5281/zenodo.25614459) [![Software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25614319.svg)](https://doi.org/10.5281/zenodo.25614319) [![CI](https://github.com/merklebonsai/timaeus-perturbation-prediction/actions/workflows/ci.yml/badge.svg)](https://github.com/merklebonsai/timaeus-perturbation-prediction/actions/workflows/ci.yml)
 
 Standalone Viash method component (`timaeus_pp`) and reproducible verification, 5-fold cross-validation, single-variable ablation, and compound-grouped cluster-bootstrap suite for **OpenProblems `task_perturbation_prediction` (`v1.0.0`, `neurips-2023-data`)** — evaluating **missing compound × cell-type DE response prediction for 76 compounds whose T/NK source-lineage responses are observed in `de_train.h5ad`** (144 total small-molecule perturbations across primary human PBMC cell types, 5,317 differentially expressed genes, with target cell-type identities given in `id_map.csv`), rather than zero-shot extrapolation to unseen chemical entities.
 
