@@ -199,7 +199,7 @@ def make_seed_arm_keys(n_seeds: int) -> dict[str, str]:
         "timaeus_n_cli": f"timaeus_pp_{n}seed_cli_output",
         "operator_a_r4_n": f"operator_a_r4_{n}seed",
         "operator_a_r16_n": f"operator_a_r16_untruncated_{n}seed",
-        "op_b_plus_op_a_r16_n": f"op_b_plus_op_a_r16_untruncated_{n}seed",
+        "op_b_plus_op_a_r16_n": f"op_b_plus_op_a_r4_truncated_{n}seed",
     }
 
 
@@ -551,25 +551,26 @@ def run_shipped_operators_in_memory(
             all_cts=all_cts,
             clip_val=clip_val,
             seed_idx=s_i,
+            svd_rank=4,
         )
         t_r4_seeds.append(time.perf_counter() - ts)
         flow_r4_seeds.append(fp_r4)
 
         ts16 = time.perf_counter()
-        with disable_svd_truncation(component_mod):
-            fp_r16 = component_mod.run_gaussian_t_flow_seed(
-                obs=obs,
-                y_train_de=raw_target,
-                y_train_t=y_tr_t,
-                y_train_lfc=raw_lfc.astype(np.float32),
-                cell_log_counts=cell_log_counts,
-                id_map=id_map,
-                source_cts=source_cts,
-                target_cts=target_cts,
-                all_cts=all_cts,
-                clip_val=clip_val,
-                seed_idx=s_i,
-            )
+        fp_r16 = component_mod.run_gaussian_t_flow_seed(
+            obs=obs,
+            y_train_de=raw_target,
+            y_train_t=y_tr_t,
+            y_train_lfc=raw_lfc.astype(np.float32),
+            cell_log_counts=cell_log_counts,
+            id_map=id_map,
+            source_cts=source_cts,
+            target_cts=target_cts,
+            all_cts=all_cts,
+            clip_val=clip_val,
+            seed_idx=s_i,
+            svd_rank=None,
+        )
         t_r16_seeds.append(time.perf_counter() - ts16)
         flow_r16_seeds.append(fp_r16)
 
@@ -589,17 +590,17 @@ def run_shipped_operators_in_memory(
         arm_keys["operator_a_r4_n"]: op_a_r4_n,
         "operator_a_r16_untruncated_1seed": op_a_r16_1,
         arm_keys["operator_a_r16_n"]: op_a_r16_n,
-        "timaeus_pp_1seed": _clip(0.55 * pred_op_b + 0.45 * op_a_r4_1),
-        arm_keys["timaeus_n"]: _clip(0.55 * pred_op_b + 0.45 * op_a_r4_n),
-        "op_b_plus_op_a_r16_untruncated_1seed": _clip(0.55 * pred_op_b + 0.45 * op_a_r16_1),
-        arm_keys["op_b_plus_op_a_r16_n"]: _clip(0.55 * pred_op_b + 0.45 * op_a_r16_n),
+        "timaeus_pp_1seed": _clip(0.55 * pred_op_b + 0.45 * op_a_r16_1),
+        arm_keys["timaeus_n"]: _clip(0.55 * pred_op_b + 0.45 * op_a_r16_n),
+        "op_b_plus_op_a_r4_truncated_1seed": _clip(0.55 * pred_op_b + 0.45 * op_a_r4_1),
+        arm_keys["op_b_plus_op_a_r16_n"]: _clip(0.55 * pred_op_b + 0.45 * op_a_r4_n),
     }
 
     per_seed_preds = {
         "operator_a_r4": [_clip(fp) for fp in flow_r4_seeds],
         "operator_a_r16_untruncated": [_clip(fp) for fp in flow_r16_seeds],
-        "timaeus_pp": [_clip(0.55 * pred_op_b + 0.45 * fp) for fp in flow_r4_seeds],
-        "op_b_plus_op_a_r16_untruncated": [_clip(0.55 * pred_op_b + 0.45 * fp) for fp in flow_r16_seeds],
+        "timaeus_pp": [_clip(0.55 * pred_op_b + 0.45 * fp) for fp in flow_r16_seeds],
+        "op_b_plus_op_a_r4_truncated": [_clip(0.55 * pred_op_b + 0.45 * fp) for fp in flow_r4_seeds],
     }
 
     timings = {
@@ -797,7 +798,7 @@ def main() -> None:
         f"{k_tim_n}_max_abs_diff_vs_cli": float(np.max(np.abs(inmem_preds[k_tim_n] - cli_preds[k_tim_n]))),
         "timaeus_pp_1seed_max_abs_diff_vs_cli": float(np.max(np.abs(inmem_preds["timaeus_pp_1seed"] - cli_preds["timaeus_pp_1seed"]))),
         "operator_b_only_max_abs_diff_vs_cli": float(np.max(np.abs(inmem_preds["operator_b_only"] - cli_preds["operator_b_only"]))),
-        f"{k_opa_r4_n}_max_abs_diff_vs_cli": float(np.max(np.abs(inmem_preds[k_opa_r4_n] - cli_preds[k_opa_r4_n]))),
+        f"{k_opa_r16_n}_max_abs_diff_vs_cli": float(np.max(np.abs(inmem_preds[k_opa_r16_n] - cli_preds[k_opa_r4_n]))),
     }
     print(f"  -> In-memory vs subprocess CLI parity: {inmem_parity}", flush=True)
     for pk, pv in inmem_parity.items():
@@ -933,7 +934,7 @@ def main() -> None:
                 k_opa_r16_n,
                 "timaeus_pp_1seed",
                 k_tim_n,
-                "op_b_plus_op_a_r16_untruncated_1seed",
+                "op_b_plus_op_a_r4_truncated_1seed",
                 k_opb_a_r16_n,
             ]
         )

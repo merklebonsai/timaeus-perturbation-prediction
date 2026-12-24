@@ -488,6 +488,7 @@ def run_gaussian_t_flow_seed(
     all_cts: list[str],
     clip_val: float | None,
     seed_idx: int,
+    svd_rank: int | None = None,
 ) -> np.ndarray:
     s_codec = derive_seed(MASTER_SEED, "viash_timaeus", "codec", seed_idx)
     s_base = derive_seed(MASTER_SEED, "viash_timaeus", "base", seed_idx)
@@ -734,9 +735,11 @@ def run_gaussian_t_flow_seed(
         opt_d.step()
         sched_d.step()
 
-    # Effective rank-4 SVD adapter projection (zero-padded rank-4 singular projection, FP64 -> FP32)
-    for m in model_d.lora_modules():
-        m.svd_truncate(target_rank=4)
+    # Optional low-rank SVD adapter projection (disabled by default: full rank-16 selected by 5-fold CV)
+    if svd_rank is not None:
+        for m in model_d.lora_modules():
+            if svd_rank < m.rank:
+                m.svd_truncate(target_rank=svd_rank)
 
     # 10% step-budget (60 steps) interface calibration
     set_seed(s_snap)

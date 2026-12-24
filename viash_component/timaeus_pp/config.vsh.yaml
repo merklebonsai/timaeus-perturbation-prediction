@@ -17,13 +17,11 @@ description: |
      spectral gene-program codec (`K = 64`) frozen prior to dynamics training, trains a
      source-lineage linear conditional flow velocity backbone (`z_t = (1 - t) z_0 + t z_1`),
      adapts to target cell types under a dropout-free (`eval()`-mode) functional velocity anchor with
-     two-level uniform lineage x perturbation-quartile batch balancing and 15% zero-shift identity
-     transitions, applies an effective rank-4 SVD adapter projection (exact FP64 singular value
-     decomposition of each rank-16 adapter keeping the top 4 singular components zero-padded back
-     into the rank-16 buffers and cast to FP32, with `active_rank = 4`; on `de_test.h5ad`,
-     `rank-4 minus rank-16 = +0.0021` MRRMSE, 95% CI `[+0.0013, +0.0029]`, `boot_p = 0.0002`,
-     `wilcoxon_p = 3.17e-6`), and aligns
-     the target readout with a 10% step-budget rowwise-RMSE interface calibration.
+     two-level uniform lineage x perturbation-quartile batch balancing and 15% regularization draw
+     (65% zero-shift identity, 35% source replay), retains full rank-16 LoRA adapters selected by
+     5-fold CV (a rank sweep over `r in {1, 2, 4, 6, 8, 12, 16}` monotonically favors full rank-16;
+     optional SVD truncation to rank-4 degrades `de_test` MRRMSE by `+0.0021`, `p = 3.17e-6`), and
+     aligns the target readout with a 10% step-budget rowwise-RMSE interface calibration.
 
   2. **Timaeus Statistical Core — Wiener-Filtered Multi-View Spectral & Kernel Predictor (`K = 48`)**:
      Estimates a per-cell-type unweighted shared-anchor mean background offset (a statistical
@@ -35,8 +33,8 @@ description: |
      basis (`K = 48`), and calibrates background versus compound amplitudes via conditional
      leave-one-anchor-out inter-lineage concordance (`cos(source_i, source_j)`).
 
-  Uses no `de_test.h5ad` target labels or target-row pseudolabels, runs in ~33.5s end-to-end on
-  2 CPU threads (~1,596.3 MiB / 1.56 GiB peak RSS measured locally on `neurips-2023-data`), and
+  Uses no `de_test.h5ad` target labels or target-row pseudolabels, runs in ~34.8s end-to-end on
+  2 CPU threads (~1,576.4 MiB / 1.54 GiB peak RSS measured locally on `neurips-2023-data`), and
   is tuned for PBMC chemical perturbation benchmarks (with PBMC-specific T-cell/control heuristics
   and generic fallbacks for other cell-type splits).
 references:

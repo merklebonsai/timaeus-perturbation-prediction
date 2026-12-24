@@ -67,9 +67,9 @@ methods = [
     ("py_boost (v1.0.0 inductive)", 0.7957, None, SLATE, "upstream"),
     ("lstm_gru_cnn (v1.0.0 inductive)", 0.7921, None, SLATE, "upstream"),
     ("scape (v1.0.0 best inductive)", 0.7748, None, "#334155", "upstream"),
-    ("Timaeus core (w=0.0, 3.5s CPU)", core_te, core_ci, TEAL, "ours_core"),
+    ("Timaeus core (w=0.0, 3.3s CPU)", core_te, core_ci, TEAL, "ours_core"),
+    ("Timaeus+ (v0.1.1 Viash Docker)", 0.7642, None, PRIMARY_LIGHT, "ours_docker"),
     ("Timaeus+ (v0.1.1 CPU, 5-seed)", plus_te, plus_ci, PRIMARY, "ours"),
-    ("Timaeus+ (v0.1.1 Viash Docker)", 0.7657, None, PRIMARY_LIGHT, "ours_docker"),
     ("nn_retraining* (transductive)", 0.7562, None, AMBER, "transductive"),
 ]
 
@@ -113,8 +113,8 @@ arm_keys = [
     ("Flow only\n(rank-4)", "operator_a_r4_5seed"),
     ("Flow only\n(rank-16)", "operator_a_r16_untruncated_5seed"),
     ("Timaeus\ncore only", "operator_b_only"),
-    ("Timaeus+\n(rank-4)", "timaeus_pp_5seed"),
-    ("Timaeus+\n(rank-16)", "op_b_plus_op_a_r16_untruncated_5seed"),
+    ("Timaeus+\n(rank-4)", "op_b_plus_op_a_r4_truncated_5seed"),
+    ("Timaeus+\n(rank-16)", "timaeus_pp_5seed"),
 ]
 arms = [a[0] for a in arm_keys]
 cv_vals = [cv_arms[k]["overall"]["mean_rowwise_rmse"] for _, k in arm_keys]
@@ -262,7 +262,7 @@ draw_box(2.55, 2.00, 4.75, 1.38, "Timaeus Statistical Core (w = 0.55; standalone
 draw_box(2.55, 0.20, 4.75, 1.52, "Flow-Matching MLP Branch (w = 0.45; 5-seed CPU ensemble)",
          "1. Normal-score transform $\\rightarrow$ fixed 64-D SVD-initialized autoencoder\n"
          "2. Source-lineage flow-matching MLP $z_t = (1-t)z_0 + t z_1$ (700 steps)\n"
-         "3. Target-lineage rank-16 LoRA (velocity anchor) $\\rightarrow$ rank-4 SVD\n"
+         "3. Target-lineage full rank-16 LoRA adaptation (velocity anchor, 600 steps)\n"
          "4. 10%-budget (60-step) rowwise-RMSE readout calibration",
          fc=TINT, ec=PRIMARY, title_col=PRIMARY)
 
