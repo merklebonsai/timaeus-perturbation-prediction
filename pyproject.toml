@@ -4,6 +4,10 @@ version = "0.1.0"
 description = "Timaeus-PP standalone Viash component and verification suite for OpenProblems task_perturbation_prediction (NeurIPS 2023)."
 readme = "README.md"
 license = { text = "MIT" }
+authors = [
+    { name = "Merkle, B.", email = "merklebonsai@pm.me" },
+    { name = "Vsevolod Rodionov", email = "v@here.build" },
+]
 requires-python = ">=3.11"
 dependencies = [
     "anndata>=0.10",

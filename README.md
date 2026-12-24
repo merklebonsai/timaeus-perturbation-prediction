@@ -172,3 +172,10 @@ For context only, the table below lists the published aggregate scores and Seqer
 ## 7. Standalone Viash Component
 
 Copy `viash_component/timaeus_pp/` (`config.vsh.yaml` + `script.py`) into `openproblems-bio/task_perturbation_prediction/src/methods/timaeus_pp/` and register `timaeus_pp` in `src/workflows/run_benchmark/main.nf` before running upstream Viash component tests.
+
+---
+
+## 8. Authors & Contact
+
+- **Merkle, B.** — Independent researcher, Here.build; [x.com/merkle_bonsai](https://x.com/merkle_bonsai); Immunefi top-40 whitehat (ethical hacker); email: `merklebonsai@pm.me`
+- **Vsevolod Rodionov** — Independent researcher, Here.build; email: `v@here.build`

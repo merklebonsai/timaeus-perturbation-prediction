@@ -3,8 +3,14 @@ message: "If you use this software, please cite it as below."
 title: "Timaeus-PP: Spectral/Kernel Operator and Conditional Flow Transfer for OpenProblems Perturbation Prediction"
 type: software
 authors:
+  - family-names: "Merkle"
+    given-names: "B."
+    affiliation: "Independent researcher, Here.build"
+    email: "merklebonsai@pm.me"
   - family-names: "Rodionov"
     given-names: "Vsevolod"
+    affiliation: "Independent researcher, Here.build"
+    email: "v@here.build"
 repository-code: "https://github.com/merklebonsai/timaeus-perturbation-prediction"
 license: MIT
 version: "0.1.0"
