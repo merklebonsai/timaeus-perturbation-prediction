@@ -108,13 +108,13 @@ def run_wiener_dual_operator(
     rw = np.array([1.0 / math.sqrt(max(cnt.get(c, 1), 1)) for c in obs["cell_type"]], dtype=np.float64)
     pair = {(str(r["cell_type"]), str(r["sm_name"])): int(i) for i, r in obs.iterrows()}
 
-    # Shared compounds observed across all cell types for inverse-magnitude-weighted shared-compound
+    # Shared compounds observed across all cell types for unweighted shared-anchor
     # background offset estimation (de_train.h5ad stores precomputed compound-vs-DMSO DE statistics
     # rather than raw negative-control wells).
     ct_sm_sets = [set(obs.loc[obs["cell_type"] == c, "sm_name"]) for c in all_cts]
     shared = sorted(set.intersection(*ct_sm_sets))
     if len(shared) < 3:
-        # Fallback if a dataset has non-overlapping cell types: use per-cell-type mild drugs
+        # Fallback if a dataset has non-overlapping cell types: use all compounds per cell type
         shared = sorted(obs["sm_name"].unique().tolist())
 
     def est_bg(mat: np.ndarray, anc_sms: list[str]) -> dict[str, np.ndarray]:
@@ -123,15 +123,7 @@ def run_wiener_dual_operator(
             c_sms = [s for s in anc_sms if (c, s) in pair]
             if not c_sms:
                 c_sms = [str(s) for s in obs.loc[obs["cell_type"] == c, "sm_name"]]
-            src_mags = []
-            for s in c_sms:
-                s_rows = [raw_de[pair[(sc, s)]] for sc in source_cts if (sc, s) in pair]
-                if not s_rows:
-                    s_rows = [raw_de[pair[(c, s)]]]
-                src_mags.append(np.mean([np.sqrt(np.mean(sr ** 2)) for sr in s_rows]))
-            wm = 1.0 / (0.30 + np.asarray(src_mags) ** 2)
-            wm /= np.sum(wm)
-            out_bg[c] = wm @ np.vstack([mat[pair[(c, s)]] for s in c_sms])
+            out_bg[c] = np.mean([mat[pair[(c, s)]] for s in c_sms], axis=0)
         return out_bg
 
     bg_de = est_bg(raw_de, shared)
