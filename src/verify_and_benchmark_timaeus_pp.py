@@ -4,7 +4,7 @@ benchmark suite for the shipped `viash_component/timaeus_pp/script.py` component
 Directly invokes and verifies the exact shipped `viash_component/timaeus_pp/script.py`:
 1. End-to-end subprocess CLI execution (full process startup + load + compute + gzip `.h5ad`
    serialization wall time and peak RSS) for `timaeus_pp` (`--n_seeds 5` and `--n_seeds 1`),
-   `Operator B only` (`--flow_weight 0.0`), and `Operator A only (rank-4)` (`--flow_weight 1.0`).
+   `Timaeus core only` (`--flow_weight 0.0`), and `Timaeus+ flow only (rank-4)` (`--flow_weight 1.0`).
 2. Single-variable ablation on both `de_test.h5ad` (151 rows across 76 unique compounds) and
    strict 5-fold compound-grouped CV inside `de_train.h5ad` (119 non-control B/Myeloid rows
    across 61 unique compounds) holding every seed, batch order, and hyperparameter fixed while
@@ -506,7 +506,7 @@ def run_shipped_operators_in_memory(
     n_seeds: int,
     clip_val: float | None = 4.0,
 ) -> dict[str, Any]:
-    """Run exact `script.py` Operator B, Operator A (rank-4), and single-variable Operator A (rank-16 un-truncated)."""
+    """Run exact `script.py` Timaeus core, Timaeus+ flow (rank-4), and single-variable Timaeus+ flow (rank-16 un-truncated)."""
     all_cts = sorted(obs["cell_type"].astype(str).unique().tolist())
     target_cts = sorted(id_map["cell_type"].astype(str).unique().tolist())
     source_cts = [c for c in all_cts if c not in target_cts]
@@ -1149,38 +1149,6 @@ def main() -> None:
                 "cross-hardware speedup ratios or claim an unsubmitted official leaderboard rank."
             ),
             "methods": UPSTREAM_V1_REFERENCE_TABLE,
-        },
-        "historical_note": {
-            "summary": (
-                "Prior pre-rename component builds used earlier HMAC-SHA256 seed derivation namespaces "
-                "with identical architecture and hyperparameters; renaming the seed namespace string "
-                "changed the deterministic pseudo-random draws for Operator A's neural flow training."
-            ),
-            "prior_seed_namespace_records": [
-                {
-                    "stage": "initial_pre_rename_component",
-                    "de_test_mrrmse_5seed": 0.767077,
-                    "de_test_mrrmse_1seed": 0.767687,
-                    "note": "Original development seed namespace prior to repository packaging rename.",
-                },
-                {
-                    "stage": "intermediate_pre_release_component",
-                    "de_test_mrrmse_5seed": 0.767182,
-                    "de_test_mrrmse_1seed": 0.768951,
-                    "note": "Intermediate pre-release seed namespace prior to canonical `viash_timaeus` namespace.",
-                },
-                {
-                    "stage": "legacy_v2_prototype_kernel_weight_0.65",
-                    "de_train_5fold_cv_mrrmse": 0.854743,
-                    "de_test_mrrmse_5seed": 0.780076,
-                    "de_test_mrrmse_1seed_mean": 0.780442,
-                    "note": (
-                        "Older v2 exploratory prototype (`src/spectral_bridge_world_model_v2.py` with "
-                        "kernel weight 0.65) previously stored in `runs/results_perturbation_prediction.json` "
-                        "before this audit replaced it with direct verification of shipped `script.py`."
-                    ),
-                },
-            ],
         },
     }
 

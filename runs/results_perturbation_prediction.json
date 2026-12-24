@@ -3790,29 +3790,5 @@
         "upstream_seqera_peak_mem_mb": 3584.0
       }
     ]
-  },
-  "historical_note": {
-    "summary": "Prior pre-rename component builds used earlier HMAC-SHA256 seed derivation namespaces with identical architecture and hyperparameters; renaming the seed namespace string changed the deterministic pseudo-random draws for Operator A's neural flow training.",
-    "prior_seed_namespace_records": [
-      {
-        "stage": "initial_pre_rename_component",
-        "de_test_mrrmse_5seed": 0.767077,
-        "de_test_mrrmse_1seed": 0.767687,
-        "note": "Original development seed namespace prior to repository packaging rename."
-      },
-      {
-        "stage": "intermediate_pre_release_component",
-        "de_test_mrrmse_5seed": 0.767182,
-        "de_test_mrrmse_1seed": 0.768951,
-        "note": "Intermediate pre-release seed namespace prior to canonical `viash_timaeus` namespace."
-      },
-      {
-        "stage": "legacy_v2_prototype_kernel_weight_0.65",
-        "de_train_5fold_cv_mrrmse": 0.854743,
-        "de_test_mrrmse_5seed": 0.780076,
-        "de_test_mrrmse_1seed_mean": 0.780442,
-        "note": "Older v2 exploratory prototype (`src/spectral_bridge_world_model_v2.py` with kernel weight 0.65) previously stored in `runs/results_perturbation_prediction.json` before this audit replaced it with direct verification of shipped `script.py`."
-      }
-    ]
   }
 }

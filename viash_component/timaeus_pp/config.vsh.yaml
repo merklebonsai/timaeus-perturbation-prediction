@@ -37,8 +37,8 @@ description: |
 
   Uses no `de_test.h5ad` target labels or target-row pseudolabels, runs in ~34s end-to-end on
   2 CPU threads (~1,587.6 MiB / 1.55 GiB peak RSS measured locally on `neurips-2023-data`), and
-  dynamically adapts to arbitrary source and target cell-type splits present in `de_train.h5ad` and
-  `id_map.csv`.
+  is tuned for PBMC chemical perturbation benchmarks (with PBMC-specific myeloid/T-cell heuristics
+  and generic fallbacks for other cell-type splits).
 references:
   doi:
     - 10.5281/zenodo.25614320
