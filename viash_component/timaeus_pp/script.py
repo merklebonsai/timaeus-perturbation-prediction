@@ -5,7 +5,7 @@ Reads ONLY `par["de_train"]` and `par["id_map"]` and writes `par["output"]` (`pr
 Predicts missing compound x cell-type DE responses from observed source-lineage responses in
 `de_train.h5ad` (with target cell-type identities given in `id_map.csv`), dynamically discovering
 source and target cell types and gracefully falling back when optional layers (`t`, `logFC`,
-`SMILES`, `single_cell_obs`) are absent.
+`single_cell_obs`) are absent.
 """
 
 from __future__ import annotations
@@ -24,8 +24,6 @@ import anndata as ad
 import numpy as np
 import pandas as pd
 from scipy.stats import norm
-from sklearn.decomposition import TruncatedSVD
-from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import Ridge
 import torch
 import torch.nn as nn
@@ -85,24 +83,6 @@ def soft_t(arr: np.ndarray, scale: float = 8.0) -> np.ndarray:
     return scale * np.arcsinh(np.asarray(arr, dtype=np.float64) / scale)
 
 
-def build_smiles_map(obs: pd.DataFrame, n_dim: int = 24) -> dict[str, np.ndarray]:
-    if "SMILES" not in obs.columns:
-        return {}
-    sm_df = obs[["sm_name", "SMILES"]].drop_duplicates("sm_name").sort_values("sm_name")
-    texts = sm_df["SMILES"].astype(object).fillna("").astype(str).tolist()
-    if len(texts) < 3 or all(len(t) == 0 for t in texts):
-        return {}
-    tf = TfidfVectorizer(analyzer="char", ngram_range=(2, 5), sublinear_tf=True).fit_transform(texts)
-    k = min(n_dim, tf.shape[0] - 1, tf.shape[1] - 1)
-    if k < 1:
-        return {}
-    emb = TruncatedSVD(n_components=k, random_state=20261223).fit_transform(tf).astype(np.float32)
-    emb /= np.linalg.norm(emb, axis=1, keepdims=True) + 1e-8
-    if k < n_dim:
-        emb = np.pad(emb, ((0, 0), (0, n_dim - k)))
-    return {str(sm): emb[i] for i, sm in enumerate(sm_df["sm_name"].tolist())}
-
-
 # ==============================================================================
 # Operator 1: Wiener-Filtered Dual Biophysical & Pharmacological Operator (K=48)
 # ==============================================================================
@@ -123,7 +103,6 @@ def run_wiener_dual_operator(
     raw_de = np.asarray(raw_target_layer, dtype=np.float64)
     t_mat = soft_t(raw_t_layer, 8.0)
     lfc_mat = np.asarray(raw_lfc_layer, dtype=np.float64)
-    smiles_map = build_smiles_map(obs, n_dim=20)
 
     cnt = obs["cell_type"].value_counts().to_dict()
     rw = np.array([1.0 / math.sqrt(max(cnt.get(c, 1), 1)) for c in obs["cell_type"]], dtype=np.float64)
@@ -201,9 +180,6 @@ def run_wiener_dual_operator(
         else:
             rows_idx = [pair[(sc, sm)] for _, sc in avail]
             w_loc = np.array([raw_snr_w[idx_s] for idx_s, _ in avail], dtype=np.float64)
-            # Slightly upweight innate/NK-like lower-count source lineages for Myeloid targets
-            if "myeloid" in tgt_ct.lower() and len(w_loc) >= 2:
-                w_loc = 0.82 * w_loc + 0.18 * (1.0 / len(w_loc))
             w_loc /= np.sum(w_loc)
 
         zdet_w = w_loc @ np.vstack([zde_c[i] for i in rows_idx])
@@ -231,8 +207,7 @@ def run_wiener_dual_operator(
             zdiff = np.zeros(ko, dtype=np.float64)
 
         svr = float(np.sqrt(drug_src_counts.get(sm, med_cnt) / max(med_cnt, 1.0)))
-        smv = smiles_map.get(sm, np.zeros(20, dtype=np.float32)).astype(np.float64)
-        return zdet_w, zt_w, zlfc_w, zdiff, dp_w, rms_w, rms_max, rms_min, concord, svr, smv
+        return zdet_w, zt_w, zlfc_w, zdiff, dp_w, rms_w, rms_max, rms_min, concord, svr
 
     db = 0.10
     kt = 5.5
@@ -250,16 +225,16 @@ def run_wiener_dual_operator(
 
         Xl, Yp, Yf, bd, ps, af = [], [], [], [], [], []
         for sm in tr_sms:
-            zdet_w, zt_w, zlfc_w, zdiff, dp_w, rms_w, rms_max, rms_min, cc, svr, smv = get_source_summary(sm, tgt_ct)
+            zdet_w, zt_w, zlfc_w, zdiff, dp_w, rms_w, rms_max, rms_min, cc, svr = get_source_summary(sm, tgt_ct)
             zl = 0.55 * zdet_w + 0.45 * zt_w * 0.65
             d0 = (1.0 - db) * ((zl * ww) @ vk) + db * dp_w
             bd.append(d0)
             Yf.append(raw_de[pair[(tgt_ct, sm)]])
             Yp.append(de_c[pair[(tgt_ct, sm)]])
             Xl.append(
-                np.concatenate([zdet_w[:k_in], zdiff[:k_in], zt_w[:12], zlfc_w[:10], smv[:8], [rms_max, rms_min, cc, svr]])
+                np.concatenate([zdet_w[:k_in], zdiff[:k_in], zt_w[:12], zlfc_w[:10], [rms_max, rms_min, cc, svr]])
             )
-            pv = np.concatenate([zdet_w[:k_p1], zt_w[:k_p2] * 0.5, smv * 0.2])
+            pv = np.concatenate([zdet_w[:k_p1], zt_w[:k_p2] * 0.5])
             ps.append(pv / (np.linalg.norm(pv) + 1e-8))
             af.append([1.0, rms_max, rms_min, rms_w, cc, rms_w * max(cc, 0.0), svr])
 
@@ -288,7 +263,7 @@ def run_wiener_dual_operator(
             oof_ksim[il, 0] = float(np.max(sims))
             kw = np.exp(kt * np.maximum(sims, 0.0)) - 1.0
             dyk = (kw / (np.sum(kw) + 4.5)) @ ((Yr_m[kp] @ vk.T) @ vk) if np.sum(kw) > 1e-8 else 0.0
-            dv = np.sign(bd_m[il] + 0.50 * dzl + 0.50 * dyk) * (np.abs(bd_m[il] + 0.50 * dzl + 0.50 * dyk) ** 1.06)
+            dv = bd_m[il] + 0.50 * dzl + 0.50 * dyk
             ub = bgl / (float(np.sqrt(np.mean(bgl ** 2))) + 1e-8)
             dr = float(np.sqrt(np.mean(dv ** 2)) + 1e-8)
             ud = dv / dr
@@ -307,20 +282,20 @@ def run_wiener_dual_operator(
 
         for rp in te_rows:
             sm = str(id_map.loc[rp, "sm_name"])
-            zdet_w, zt_w, zlfc_w, zdiff, dp_w, rms_w, rms_max, rms_min, cc, svr, smv = get_source_summary(sm, tgt_ct)
+            zdet_w, zt_w, zlfc_w, zdiff, dp_w, rms_w, rms_max, rms_min, cc, svr = get_source_summary(sm, tgt_ct)
             zl = 0.55 * zdet_w + 0.45 * zt_w * 0.65
             d0 = (1.0 - db) * ((zl * ww) @ vk) + db * dp_w
             xq = np.concatenate(
-                [zdet_w[:k_in], zdiff[:k_in], zt_w[:12], zlfc_w[:10], smv[:8], [rms_max, rms_min, cc, svr]]
+                [zdet_w[:k_in], zdiff[:k_in], zt_w[:12], zlfc_w[:10], [rms_max, rms_min, cc, svr]]
             )[None, :]
             dzq = (rfl.predict(xq)[0] * ww) @ vk
-            pv = np.concatenate([zdet_w[:k_p1], zt_w[:k_p2] * 0.5, smv * 0.2])
+            pv = np.concatenate([zdet_w[:k_p1], zt_w[:k_p2] * 0.5])
             pv /= np.linalg.norm(pv) + 1e-8
             sims = ps_m @ pv
             ksim = float(np.max(sims))
             kw = np.exp(kt * np.maximum(sims, 0.0)) - 1.0
             dyk = (kw / (np.sum(kw) + 4.5)) @ Yr_proj if np.sum(kw) > 1e-8 else 0.0
-            dq = np.sign(d0 + 0.50 * dzq + 0.50 * dyk) * (np.abs(d0 + 0.50 * dzq + 0.50 * dyk) ** 1.06)
+            dq = d0 + 0.50 * dzq + 0.50 * dyk
             dr = float(np.sqrt(np.mean(dq ** 2)) + 1e-8)
             ud = dq / dr
             aq = np.array([[1.0, rms_max, rms_min, rms_w, cc, rms_w * max(cc, 0.0), svr, dr, ksim]])
@@ -515,7 +490,6 @@ def run_gaussian_t_flow_seed(
     y_train_t: np.ndarray,
     y_train_lfc: np.ndarray,
     cell_log_counts: dict[str, float],
-    smiles_map: dict[str, np.ndarray],
     id_map: pd.DataFrame,
     source_cts: list[str],
     target_cts: list[str],
@@ -596,7 +570,6 @@ def run_gaussian_t_flow_seed(
 
     lc_vals = np.array([cell_log_counts.get(c, 5.0) for c in all_cts], dtype=np.float32)
     lc_m, lc_s = float(lc_vals.mean()), float(lc_vals.std() + 1e-6)
-    smiles_dim = 24
 
     def make_prior_and_cond(sm: str, tgt_ct: str, excl_self: bool):
         excl = tgt_ct if excl_self else None
@@ -620,8 +593,7 @@ def run_gaussian_t_flow_seed(
         onehot = np.zeros(n_ct, dtype=np.float32)
         onehot[ct_to_idx[tgt_ct]] = 0.35
         lc_n = np.array([(cell_log_counts.get(tgt_ct, 5.0) - lc_m) / lc_s], dtype=np.float32)
-        smv = smiles_map.get(sm, np.zeros(smiles_dim, dtype=np.float32))
-        cond = np.concatenate([onehot, lc_n, anc_lat[tgt_ct] - src_anc_lat, z_src, 0.25 * zl_src, 0.5 * z_diff, stats, smv]).astype(np.float32)
+        cond = np.concatenate([onehot, lc_n, anc_lat[tgt_ct] - src_anc_lat, z_src, 0.25 * zl_src, 0.5 * z_diff, stats]).astype(np.float32)
         return z0, cond, gate
 
     tr_rows = []
@@ -911,7 +883,6 @@ def run_method(par_dict: dict[str, Any], meta_dict: dict[str, Any]) -> None:
 
     if flow_w > 0.0 and n_seeds > 0:
         y_tr_t = de_to_t_score(np.clip(raw_target, -4.0, 4.0) if is_clipped else np.clip(raw_target, -12.0, 12.0))
-        smiles_24 = build_smiles_map(obs, n_dim=24)
         flow_preds = []
         for s_i in range(n_seeds):
             print(f"[timaeus_pp] Running Timaeus Gaussian-t Flow seed {s_i+1}/{n_seeds} ...", flush=True)
@@ -921,7 +892,6 @@ def run_method(par_dict: dict[str, Any], meta_dict: dict[str, Any]) -> None:
                 y_train_t=y_tr_t,
                 y_train_lfc=raw_lfc.astype(np.float32),
                 cell_log_counts=cell_log_counts,
-                smiles_map=smiles_24,
                 id_map=id_map,
                 source_cts=source_cts,
                 target_cts=target_cts,

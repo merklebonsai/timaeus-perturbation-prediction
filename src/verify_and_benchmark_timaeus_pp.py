@@ -531,7 +531,6 @@ def run_shipped_operators_in_memory(
     t_b = time.perf_counter() - t_b0
 
     y_tr_t = component_mod.de_to_t_score(np.clip(raw_target, -4.0, 4.0) if clip_val is not None else np.clip(raw_target, -12.0, 12.0))
-    smiles_24 = component_mod.build_smiles_map(obs, n_dim=24)
 
     flow_r4_seeds: list[np.ndarray] = []
     flow_r16_seeds: list[np.ndarray] = []
@@ -546,7 +545,6 @@ def run_shipped_operators_in_memory(
             y_train_t=y_tr_t,
             y_train_lfc=raw_lfc.astype(np.float32),
             cell_log_counts=cell_log_counts,
-            smiles_map=smiles_24,
             id_map=id_map,
             source_cts=source_cts,
             target_cts=target_cts,
@@ -565,7 +563,6 @@ def run_shipped_operators_in_memory(
                 y_train_t=y_tr_t,
                 y_train_lfc=raw_lfc.astype(np.float32),
                 cell_log_counts=cell_log_counts,
-                smiles_map=smiles_24,
                 id_map=id_map,
                 source_cts=source_cts,
                 target_cts=target_cts,
