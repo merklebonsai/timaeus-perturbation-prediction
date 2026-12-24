@@ -2,7 +2,7 @@ __merge__: ../../api/comp_method.yaml
 
 name: timaeus_pp
 label: Timaeus-PP
-summary: "Wiener-filtered multi-view spectral/kernel predictor (Timaeus) and effective rank-4 SVD-projected conditional flow transfer (Timaeus+) in Gaussian probit normal-score space"
+summary: "55/45 convex blend of a fast SVD+Ridge+cosine-kernel core (Timaeus) and a 5-seed flow-matching MLP (Timaeus+) in normal-score space"
 description: |
   Timaeus-PP predicts missing compound x cell-type differential expression (DE) responses from
   observed source-lineage responses in `de_train.h5ad` (with target cell-type identities given in
@@ -11,7 +11,7 @@ description: |
   source-lineage responses are observed in `de_train.h5ad`, rather than zero-shot extrapolation to
   unseen chemical entities:
 
-  1. **Timaeus+ Residual Flow Stage — Gaussian-Probit Conditional Flow Transfer (effective `rank-4` SVD adapter projection)**:
+  1. **Timaeus+ Flow-Matching MLP Branch (full `rank-16` LoRA adapters)**:
      Maps signed log10 p-values via the Gaussian probit transform into additive normal scores
      (Phi^-1, rather than Student-t statistics), fits a lineage-balanced zero-pinned (`0 -> 0`)
      spectral gene-program codec (`K = 64`) frozen prior to dynamics training, trains a
