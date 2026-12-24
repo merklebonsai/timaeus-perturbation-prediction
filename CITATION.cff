@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "Timaeus-PP: Spectral/Kernel Operator and Conditional Flow Transfer for OpenProblems Perturbation Prediction"
+title: "Timaeus Perturbation Prediction: Dual-Operator Spectral-Kernel and Conditional Flow Transfer Across Cell Types"
 type: software
 authors:
   - family-names: "Merkle"

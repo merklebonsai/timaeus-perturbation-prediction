@@ -1,7 +1,7 @@
 \documentclass[11pt]{article}
 
 % ============================================================================
-% LAYOUT & TYPOGRAPHY (Matching Montessori craft + /design-science palette)
+% LAYOUT & TYPOGRAPHY (Montessori craft + /design-science palette)
 % ============================================================================
 \usepackage[
     textwidth=6.0in,
@@ -55,13 +55,23 @@
     \vspace{0.4em}
 }
 
+\newcommand{\scopebox}[1]{%
+    \vspace{0.4em}
+    \noindent\colorbox{BoxBg}{%
+        \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+            \vspace{0.3em}#1\vspace{0.3em}%
+        }%
+    }
+    \vspace{0.5em}
+}
+
 \usepackage{hyperref}
 \hypersetup{
     colorlinks=true,
     linkcolor=PrimaryBlue,
     citecolor=PrimaryBlue,
     urlcolor=PrimaryBlue,
-    pdftitle={Timaeus-PP: Dual-Operator Spectral-Kernel and Conditional Flow Transfer for Cross-Lineage Chemical Perturbation Prediction},
+    pdftitle={Timaeus Perturbation Prediction: Dual-Operator Spectral-Kernel and Conditional Flow Transfer Across Cell Types},
     pdfauthor={Merkle, B., Rodionov, Vsevolod}
 }
 
@@ -70,9 +80,9 @@
 % ============================================================================
 \title{%
     \vspace{-1.4em}%
-    {\small\textsc{\color{MutedText}Technical Report --- OpenProblems Perturbation Prediction (v0.1.0)}}\\[0.4em]
-    \textbf{Timaeus-PP:}\\[0.2em]
-    {\Large Dual-Operator Spectral-Kernel and Conditional Flow Transfer\\for Cross-Lineage Chemical Perturbation Prediction}
+    {\small\textsc{\color{MutedText}Technical Report (v0.1.0)}}\\[0.4em]
+    \textbf{Timaeus Perturbation Prediction}\\[0.25em]
+    {\Large Dual-Operator Spectral-Kernel and Conditional Flow Transfer Across Cell Types}
 }
 \author{%
     Merkle, B.\thanks{Independent researcher, Here.build; \url{https://x.com/merkle_bonsai}; Immunefi top-50 whitehat (ethical hacker); email: \texttt{merklebonsai@pm.me}.}%
@@ -83,96 +93,139 @@
 
 \begin{document}
 \maketitle
-\vspace{-1.8em}
+\vspace{-2.2em}
 \noindent{\color{SubtleRule}\rule{\textwidth}{0.6pt}}
-\vspace{-0.5em}
+\vspace{-1.0em}
 
 % ============================================================================
 % ABSTRACT
 % ============================================================================
 \begin{abstract}
-\noindent Predicting transcriptional responses to chemical perturbations across unseen cell types is a central testbed in computational biology. On the OpenProblems NeurIPS 2023 Perturbation Prediction benchmark (\texttt{neurips-2023-data}: $144$ compounds across primary human PBMC lineages, $5{,}317$ genes, $151$ held-out \texttt{B cell} and \texttt{Myeloid cell} rows across $76$ compounds with observed \texttt{T/NK} source profiles in \texttt{de\_train.h5ad}), published inductive baselines rely on multi-hour GPU pipelines (\texttt{scape}: $\mathrm{MRRMSE} = 0.7748$, $8{,}392$\,s, $44.2$\,GB; \texttt{lstm\_gru\_cnn}: $0.7921$, $6{,}026$\,s).
+\small
+\noindent Predicting how small-molecule drugs alter gene expression in unseen cell types is a standard testbed for single-cell modeling. On the OpenProblems NeurIPS 2023 Perturbation Prediction benchmark (\texttt{neurips-2023-data}), models observe perturbation responses across $144$ compounds in primary human T and NK cells and must predict missing B cell and Myeloid cell responses for $76$ of those compounds across $5{,}317$ genes. Published inductive baselines on this task rely on multi-hour GPU pipelines, measured by Mean Rowwise Root Mean Squared Error (\texttt{MRRMSE}; \texttt{scape}: $0.7748$, $8{,}392$\,s, $44.2$\,GB; \texttt{lstm\_gru\_cnn}: $0.7921$, $6{,}026$\,s).
 
-We introduce \textbf{Timaeus-PP}, a deterministic CPU-only standalone Viash component fusing two operators fit solely on \texttt{de\_train.h5ad} without test-target pseudolabels: (1) the \textbf{Timaeus} statistical core ($w = 0.55$), a Wiener-filtered multi-view SVD ($K = 48$) ridge and exponential cosine-kernel operator over inverse-RMS background-adjusted Limma statistics, $\log_2$ fold-changes, and \texttt{SMILES} n-grams; and (2) \textbf{Timaeus+} ($w = 0.45$), a 5-seed conditional flow in Gaussian-probit normal-score space over a frozen zero-pinned spectral codec ($K = 64$) with target-lineage LoRA and $10\%$-budget rowwise-RMSE readout calibration.
+This report specifies \textbf{Timaeus Perturbation Prediction} (\texttt{timaeus\_pp}), the perturbation-prediction instantiation of \textbf{Timaeus}, a general dual-operator modeling framework currently in preparation. Packaged as a standalone OpenProblems Viash component and fit solely on \texttt{de\_train.h5ad} without test-target pseudolabels, the full model (\textbf{Timaeus+}) fuses two branches: a fast statistical core (\textbf{Timaeus}, weight $0.55$) combining Wiener-shrunk multi-view SVD ridge regression with an exponential cosine kernel, and a conditional flow residual branch (weight $w_{\mathrm{flow}} = 0.45$) trained in Gaussian-probit normal-score space inside a frozen spectral coordinate chart.
 
-On the full official \texttt{neurips-2023-data} split (matching OpenProblems v1.0.0 controls to $0.0000$), standalone \textbf{Timaeus} reaches $\mathrm{MRRMSE} = 0.7741$ in $3.48$\,s native CPU ($6.1$\,s in official \texttt{linux/amd64} Viash Docker), matching \texttt{scape} without PyTorch. Full \textbf{Timaeus+} reaches $0.7669$ native CPU ($34.39$\,s, $1.55$\,GiB RSS) and $0.7674$ in Viash Docker ($138.1$\,s x86\_64 emulation), improving over standalone Timaeus on $62/76$ compounds native ($p = 1.08 \times 10^{-5}$; $61/76$ Docker; $49/61$ on 5-fold CV, $p = 9.5 \times 10^{-6}$). Projecting rank-16 flow adapters to rank-4 via SVD does not improve \texttt{MRRMSE} ($+0.0007$, $p = 0.1538$). Code and artifacts: \url{https://github.com/merklebonsai/timaeus-perturbation-prediction}.
+On the full official \texttt{neurips-2023-data} test split, our evaluation matches published OpenProblems \texttt{v1.0.0} control scores to four decimal places ($0.0000$ difference). The standalone \textbf{Timaeus} core ($w_{\mathrm{flow}} = 0.0$) reaches $\mathrm{MRRMSE} = 0.7741$ in $3.48$\,s on two CPU threads ($6.1$\,s inside the official \texttt{linux/amd64} Viash Docker container), matching \texttt{scape} without PyTorch. Full \textbf{Timaeus+} reaches $0.7669$ on native CPU ($34.39$\,s, $1.55$\,GiB peak RSS) and $0.7674$ inside the official Viash Docker container ($138.1$\,s under x86\_64 emulation). It improves over the statistical core on $62/76$ compounds natively ($p = 1.08 \times 10^{-5}$), $61/76$ in Docker, and $49/61$ on 5-fold CV ($p = 9.5 \times 10^{-6}$). Truncating rank-16 flow adapters to effective rank-4 via SVD does not improve \texttt{MRRMSE} ($+0.0007$, $p = 0.1538$). Code and verification logs: \url{https://github.com/merklebonsai/timaeus-perturbation-prediction}.
 \end{abstract}
 
 \clearpage
 
 % ============================================================================
-% SECTION 1: INTRODUCTION & SCOPE
+% SECTION 1: INTRODUCTION
 % ============================================================================
-\section{Introduction and Scope}
+\section{Introduction}
 
 \myepigraph{Accounts of what is stable and fixed must themselves be stable and unshakeable; accounts of what is a likeness of that must be likely, standing in proportion to the former.}{--- Plato, \emph{Timaeus} 29b--c \citep{plato_timaeus}}
 
-Predicting cell-type-specific differential gene expression (DE) following small-molecule perturbation is a core testbed for virtual cell modeling \citep{szalata2024benchmark,luecken2025defining}. In the OpenProblems \texttt{task\_perturbation\_prediction} benchmark (\texttt{v1.0.0}, \texttt{neurips-2023-data}), $144$ compounds selected from the LINCS Connectivity Map \citep{subramanian2017lincs} were profiled across primary human peripheral blood mononuclear cells (PBMCs) from three donors, yielding Limma differential expression statistics \citep{ritchie2015limma} across $5{,}317$ genes. While $17$ anchor compounds are measured across all four major lineages (\texttt{T cells}, \texttt{NK cells}, \texttt{B cells}, \texttt{Myeloid cells}) and $44$ additional training compounds cover subsets of \texttt{B}/\texttt{Myeloid} cells, the held-out test set (\texttt{de\_test.h5ad}, $151$ rows across $76$ unique compounds) asks models to predict missing \texttt{B cell} and \texttt{Myeloid cell} responses given observed \texttt{T/NK} source-lineage profiles in \texttt{de\_train.h5ad} and target cell-type identifiers in \texttt{id\_map.csv}.
+Measuring how every drug perturbs every human cell type is experimentally infeasible. In practice, screens cover a small set of accessible cell types and leave other lineages unmeasured. The OpenProblems NeurIPS 2023 Perturbation Prediction benchmark (\texttt{neurips-2023-data}) \citep{szalata2024benchmark,luecken2025defining} formalizes this gap using primary human peripheral blood mononuclear cells (PBMCs) treated with $144$ small molecules from the LINCS Connectivity Map \citep{subramanian2017lincs}. For every observed drug and cell type, Limma \citep{ritchie2015limma} summarizes the differential expression (\texttt{DE}) shift as a vector of $5{,}317$ signed $-\log_{10} p$-values clipped to $[-4, 4]$.
 
-\paragraph{Explicit Biological and Evaluation Scope.}
-To prevent over-interpretation, we state three boundaries upfront:
+In \texttt{de\_train.h5ad}, all $144$ compounds are measured in \texttt{T cells} and \texttt{NK cells}. Across the target lineages, $17$ anchor compounds are measured in all four cell types (adding \texttt{B cells} and \texttt{Myeloid cells}), and $44$ additional compounds cover subsets of \texttt{B} and \texttt{Myeloid} cells. The held-out test split (\texttt{de\_test.h5ad}, $151$ rows across $76$ compounds) asks a model to predict the missing \texttt{B cell} and \texttt{Myeloid cell} responses given only \texttt{de\_train.h5ad} and the query list in \texttt{id\_map.csv}. Predictions are scored primarily by Mean Rowwise Root Mean Squared Error (\texttt{MRRMSE}), the mean across rows of the per-row RMSE over all $5{,}317$ genes.
+
+\paragraph{The Timaeus Framework and This Instantiation.}
+\textbf{Timaeus} is a general dual-operator modeling framework currently in preparation. Its organizing idea is to separate a prediction problem into two stages with distinct variance profiles:
 \begin{enumerate}
-    \item \textbf{Cross-lineage transfer, not zero-shot chemistry.} All $76$ test compounds have observed \texttt{T/NK} perturbation profiles in \texttt{de\_train.h5ad}. This benchmark evaluates missing compound $\times$ cell-type response transfer, not zero-shot extrapolation to unseen chemical entities lacking any cellular profile.
-    \item \textbf{No test-target pseudolabels.} The top published entry on OpenProblems \texttt{v1.0.0}, \texttt{nn\_retraining\_with\_pseudolabels} ($\mathrm{MRRMSE} = 0.7562$), uses transductive test-set pseudolabel retraining. Timaeus-PP never reads \texttt{de\_test.h5ad} and uses no test-row pseudolabels; its only test-side input is \texttt{id\_map.csv} alongside the observed source-lineage rows in \texttt{de\_train.h5ad}.
-    \item \textbf{Pre-submission local and Docker verification.} All scores reported here were computed on the exact official \texttt{neurips-2023-data} files (\texttt{SHA-256} verified) both natively and inside the official \texttt{openproblems/base\_python:1} Viash Docker container, but have not yet been executed on OpenProblems' Seqera Cloud workflow. Upstream runtimes and memory figures are cited strictly as unmatched-hardware reference points.
+    \item A closed-form or low-variance \textbf{statistical core} (\textbf{Timaeus}) that extracts linear, spectral, and kernel structure directly from denoised representations.
+    \item An optional \textbf{conditional residual dynamics branch} (forming the fused model \textbf{Timaeus+}) that learns nonlinear transport inside a \emph{frozen} spectral coordinate chart, regularized by a functional velocity anchor and low-rank adaptation.
 \end{enumerate}
+Fixing the coordinate chart before neural training keeps the global gene-program basis invariant and limits parameter count so the residual branch runs on CPU. This technical report documents and evaluates the perturbation-prediction instantiation, \textbf{Timaeus Perturbation Prediction} (\texttt{timaeus\_pp}), packaged as a standalone Viash component (OpenProblems' containerized benchmark format).
+
+\scopebox{%
+\small\textbf{Scope and Evaluation Boundaries.}\\[0.25em]
+\textbf{1. Cross-lineage transfer, not zero-shot chemistry.} Every test compound has observed \texttt{T/NK} perturbation profiles in \texttt{de\_train.h5ad}. The task evaluates transfer across cell types, not extrapolation to unseen molecules lacking any cellular readout.\\[0.2em]
+\textbf{2. Inductive regime (no test pseudolabels).} The top published OpenProblems \texttt{v1.0.0} entry, \texttt{nn\_retraining\_with\_pseudolabels} ($\mathrm{MRRMSE} = 0.7562$), retrains transductively on test-set pseudolabels. \texttt{timaeus\_pp} never reads \texttt{de\_test.h5ad} and uses no test-row pseudolabels.\\[0.2em]
+\textbf{3. Local and Docker verification.} All scores use the exact official \texttt{neurips-2023-data} files (\texttt{SHA-256} verified) on native CPU and inside the official \texttt{openproblems/base\_python:1} Viash Docker container. Upstream Seqera Cloud (OpenProblems' cloud workflow runner) runtimes and RAM are cited only as unmatched-hardware reference points.
+}
 
 % ============================================================================
-% SECTION 2: METHOD ARCHITECTURE
+% SECTION 2: METHOD
 % ============================================================================
-\section{Method Architecture}
+\section{Method: Timaeus Perturbation Prediction}
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=\textwidth]{figures/fig3_architecture.pdf}
-    \caption{\textbf{Timaeus-PP dual-operator architecture.} Both branches fit exclusively on \texttt{de\_train.h5ad} and \texttt{id\_map.csv} with zero access to \texttt{de\_test.h5ad}. The statistical \textbf{Timaeus} core ($w = 0.55$) runs in $3.48$\,s on CPU without PyTorch; \textbf{Timaeus+} ($w = 0.45$) fuses a 5-seed Gaussian-probit conditional flow in a frozen zero-pinned spectral codec.}
+    \caption{\textbf{Architecture of Timaeus Perturbation Prediction (\texttt{timaeus\_pp}).} Both branches fit solely on \texttt{de\_train.h5ad} and \texttt{id\_map.csv} with zero access to \texttt{de\_test.h5ad}. The standalone \textbf{Timaeus} statistical core ($w_{\mathrm{flow}} = 0.0$) runs in $3.48$\,s on CPU without PyTorch; full \textbf{Timaeus+} ($w_{\mathrm{flow}} = 0.45$) fuses it with a 5-seed Gaussian-probit conditional flow in a frozen spectral chart.}
     \label{fig:architecture}
 \end{figure}
 
-Timaeus-PP computes a fixed convex fusion $\hat{Y} = \mathrm{clip}(0.55\,\hat{Y}_{\mathrm{core}} + 0.45\,\hat{Y}_{\mathrm{flow}},\, -4,\, 4)$ combining two complementary coordinate representations (Figure~\ref{fig:architecture}).
+Given \texttt{de\_train.h5ad} and \texttt{id\_map.csv}, \texttt{timaeus\_pp} predicts each target differential expression vector via a fixed convex combination with flow weight $w_{\mathrm{flow}} = 0.45$:
+\[
+    \hat{Y} = \mathrm{clip}\!\left((1 - w_{\mathrm{flow}})\,\hat{Y}_{\mathrm{core}} + w_{\mathrm{flow}}\,\hat{Y}_{\mathrm{flow}},\; -4,\; 4\right).
+\]
+Setting $w_{\mathrm{flow}} = 0.0$ yields the standalone \textbf{Timaeus} statistical core; setting $w_{\mathrm{flow}} = 0.45$ yields the full fused model \textbf{Timaeus+}. Figure~\ref{fig:architecture} summarizes both branches, and Table~\ref{tab:spec} lists all fixed parameters and training budgets.
 
-\subsection{Timaeus Statistical Core ($w = 0.55$)}
-The pure statistical core operates directly on multi-view Limma summary statistics without neural network training:
-\begin{enumerate}
-    \item \textbf{Inverse-RMS Shared-Compound Background Offset.} For each cell type, we estimate a statistical baseline shift across shared compounds using inverse-squared-RMS weights $w_m \propto (0.30 + \mathrm{RMS}_m^2)^{-1}$ computed over source-lineage compound amplitudes. Because \texttt{de\_train.h5ad} distributes precomputed compound-vs-DMSO DE statistics rather than raw negative-control wells, this offset acts as a stabilized empirical background adjustment rather than direct plate subtraction.
-    \item \textbf{Multi-View Wiener-Filtered Spectral Basis ($K = 48$).} Unclipped Limma $t$-statistics (falling back to Gaussian-probit normal scores $\Phi^{-1}$ if \texttt{layers["t"]} is absent) are softly compressed via $\mathrm{soft\_t}(x) = 8\,\mathrm{arcsinh}(x / 8)$. Centered $(\mathrm{soft\_t},\,\mathrm{DE},\,\mathrm{logFC})$ blocks are concatenated with character $n$-gram \texttt{SMILES} features ($d = 24$) and source-lineage cell-count covariates, projected into a rank-48 truncated SVD, and empirically attenuated by singular-value Wiener shrinkage:
-    \[
-        g_k = \frac{s_k^2}{s_k^2 + 0.55 \cdot \mathrm{median}(s^2)}.
-    \]
-    \item \textbf{Spectral Ridge + Exponential Cosine Kernel and LOO Calibration.} Predictions blend a spectral Ridge residual map ($\alpha = 70.0$) with an exponential cosine-similarity kernel ($k_t = 5.5$) over source profiles. Background and compound amplitudes are calibrated per target lineage via leave-one-anchor-out (LOO) Ridge regression ($\alpha \in \{10.0, 6.0\}$) conditioned on the shared \texttt{de\_train} basis.
-\end{enumerate}
+\subsection{Timaeus Statistical Core ($1 - w_{\mathrm{flow}} = 0.55$)}
+The statistical core builds a denoised cross-lineage predictor in three steps without neural network training:
 
-\subsection{Timaeus+ Conditional Flow Transfer ($w = 0.45$)}
-To capture nonlinear cross-lineage transcriptional shifts that linear spectral maps smooth over, \textbf{Timaeus+} trains a 5-seed conditional flow \citep{lipman2023flow} in Gaussian-probit normal-score space:
-\begin{enumerate}
-    \item \textbf{Gaussian-Probit Transform and Frozen Zero-Pinned Codec ($K = 64$).} Signed $-\log_{10} p$ statistics are mapped into additive normal scores $z = -\Phi^{-1}(\mathrm{clip}(10^{-|y|}/2,\, 10^{-180},\, 0.5))\,\mathrm{sign}(y)$. A lineage-balanced spectral gene-program encoder-decoder ($K = 64$, zero-pinned $0 \mapsto 0$) is fitted and frozen prior to dynamics training, holding the latent coordinate chart fixed.
-    \item \textbf{Source-Lineage Velocity Backbone.} A lightweight MLP velocity field ($h = 192$) is trained for $700$ steps on straight linear conditional interpolants $z_t = (1 - t) z_0 + t z_1$ with velocity target $z_1 - z_0$ across source-lineage pairs.
-    \item \textbf{Target-Lineage LoRA Adaptation with Functional Velocity Anchor.} Freezing the backbone, we attach rank-16 LoRA adapters \citep{hu2022lora} and train for $600$ steps on target-lineage anchors using two-level uniform lineage $\times$ magnitude-quartile batching, $15\%$ zero-shift identity transitions, and a dropout-free (\texttt{eval()}-mode) functional velocity anchor ($\lambda_{\mathrm{anc}} = 0.35$) evaluated on unlabeled $(z_0, \mathrm{cond})$ states constructed from \texttt{de\_train} source profiles paired with target cell-type IDs.
-    \item \textbf{Effective Rank-4 SVD Projection and 10\%-Budget Readout Calibration.} Each rank-16 adapter undergoes exact FP64 SVD retaining the top $4$ singular components (zero-padded back into the rank-16 buffers, $\mathrm{active\_rank} = 4$), followed by a $60$-step ($10\%$ budget) rowwise-RMSE calibration of the adapter and \texttt{LineageSusceptibilityHead} before deterministic midpoint ODE integration.
-\end{enumerate}
+\paragraph{1. Stabilized background offset.}
+Different cell types exhibit systematic baseline expression shifts across compounds. For each lineage, we estimate a per-gene background offset across shared compounds using inverse-squared-RMS weights $w_m \propto (0.30 + \mathrm{RMS}_m^2)^{-1}$ computed from source-lineage amplitudes.\footnote{Because \texttt{de\_train.h5ad} provides precomputed compound-vs-DMSO (vehicle control) statistics rather than raw negative-control wells, this term is a statistical background adjustment inferred from shared compounds rather than direct plate subtraction.} Weakly perturbing compounds receive higher weight when estimating the baseline, preventing high-amplitude drugs from biasing the intercept.
 
-All stochasticity derives deterministically from \texttt{MASTER\_SEED = 20261223} via HMAC-SHA256 key derivation (\texttt{"viash\_timaeus"}), yielding bit-exact reproducibility under fixed thread counts.
+\paragraph{2. Wiener-filtered multi-view spectral basis.}
+Clipped signed $-\log_{10} p$-values (\texttt{DE}) saturate at $\pm 4$. Whenever unclipped Limma $t$-statistics are available in \texttt{layers["t"]}, we apply the soft compression $\mathrm{soft\_t}(x) = 8\,\mathrm{arcsinh}(x / 8)$ (falling back to Gaussian-probit normal scores if \texttt{layers["t"]} is absent). We concatenate centered \texttt{soft\_t}, \texttt{DE}, and $\log_2$ fold-change (\texttt{logFC}) blocks with character $n$-gram \texttt{SMILES} features ($d = 24$) and source cell-count covariates. We then compute a rank-$K_B$ ($K_B = 48$) truncated SVD and damp noisy tail components via empirical Wiener shrinkage with noise scale $c = 0.55$:
+\[
+    g_k = \frac{s_k^2}{s_k^2 + c \cdot \mathrm{median}(s^2)}.
+\]
+
+\paragraph{3. Spectral ridge, cosine kernel, and LOO calibration.}
+On this denoised basis, we combine a spectral Ridge residual map ($\alpha = 70$) with an exponential cosine-similarity kernel (sharpness $k_t = 5.5$) over source-lineage compound profiles. Background and compound amplitudes are then calibrated per target lineage using leave-one-anchor-out (LOO) Ridge regression conditioned on the shared \texttt{de\_train} basis.\footnote{In Section~\ref{sec:results}, outer 5-fold cross-validation refits the entire pipeline (background, SVD basis, codec, flow, and LOO calibration) from scratch inside each fold.}
+
+\subsection{Conditional Flow Residual Branch ($w_{\mathrm{flow}} = 0.45$)}
+Linear spectral maps model global co-expression structure but cannot represent nonlinear lineage-specific shifts. The residual branch adds a 5-seed conditional flow model \citep{lipman2023flow} operating in Gaussian-probit normal-score coordinates:
+
+\paragraph{1. Gaussian-probit transform and frozen spectral chart.}
+Signed $-\log_{10} p$-values are mapped into normal scores via the inverse standard normal CDF:
+\[
+    z = -\Phi^{-1}\!\left(\mathrm{clip}\!\left(\tfrac{1}{2} 10^{-|y|},\; 10^{-180},\; 0.5\right)\right)\mathrm{sign}(y).
+\]
+We then fit a lineage-balanced, zero-pinned ($0 \mapsto 0$) spectral gene-program codec ($K_A = 64$, initialized from SVD and trained for $180$ steps) and freeze its weights before dynamics training. Keeping the coordinate chart fixed is intended to preserve rare gene-program directions during velocity training.
+
+\paragraph{2. Source backbone and anchored LoRA adaptation.}
+For any compound and target lineage, the initial state $z_0$ is the mean encoded profile of that compound across its observed source lineages (\texttt{T} and \texttt{NK} cells, excluding the target lineage during training). A lightweight MLP velocity field ($h = 192$) is trained on source-lineage pairs using straight linear conditional interpolants $z_t = (1 - t) z_0 + t z_1$ with velocity target $z_1 - z_0$. We then freeze this backbone and adapt rank-$16$ LoRA layers \citep{hu2022lora} on target-lineage anchors using lineage- and magnitude-quartile-balanced batches.\footnote{Adaptation samples uniformly across target lineages and compound magnitude quartiles, mixes in $15\%$ zero-shift identity transitions ($z_0 = z_1$, target velocity $0$), and regularizes updates with an \texttt{eval()}-mode (dropout-free) functional velocity anchor ($\lambda_{\mathrm{anc}} = 0.35$).} To limit drift on the $76$ unanchored compounds, the functional velocity anchor is evaluated on unlabeled $(z_0, \mathrm{cond})$ pairs built from \texttt{de\_train} source profiles and target cell-type identifiers.
+
+\paragraph{3. Effective rank-4 projection and 10\% readout calibration.}
+Each rank-$16$ adapter is projected via exact FP64 SVD to its top $4$ singular components.\footnote{The top-4 singular factors are zero-padded back into the rank-16 adapter buffers ($\mathrm{active\_rank} = 4$) and cast to FP32. As documented in Section~\ref{sec:ablation}, this truncation does not improve \texttt{MRRMSE} over un-truncated rank-16; we retain it in the shipped component to avoid post-hoc tuning on \texttt{de\_test.h5ad}.} Finally, we run a $60$-step ($10\%$ budget) rowwise-RMSE calibration of the adapter and a per-lineage amplitude and gene-offset readout head (\texttt{LineageSusceptibilityHead}) before deterministic $8$-step midpoint ODE integration. All random draws derive from a single master seed via HMAC-SHA256 key derivation (Table~\ref{tab:spec}).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Fixed specification and compute budgets for \texttt{timaeus\_pp}.} Fitted parameters (background offsets, SVD bases, codec weights, flow backbones/adapters, and LOO/readout calibrations) are estimated strictly inside each training split.}
+\label{tab:spec}
+\resizebox{\textwidth}{!}{%
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Component} & \textbf{Fixed Hyperparameters} & \textbf{Role} \\
+\midrule
+\textbf{Timaeus} core ($1 - w_{\mathrm{flow}} = 0.55$) & $K_B = 48$, Wiener $c = 0.55$, Ridge $\alpha = 70$, kernel $k_t = 5.5$, \texttt{SMILES} $d = 24$ & Multi-view spectral/kernel predictor ($3.5$\,s CPU) \\
+Flow codec & $K_A = 64$, zero-pinned ($0 \mapsto 0$), $180$ steps & Frozen spectral coordinate chart \\
+Flow dynamics ($w_{\mathrm{flow}} = 0.45$) & MLP $h = 192$, $700$ source steps, $600$ LoRA steps ($r = 16 \to 4$), $\lambda_{\mathrm{anc}} = 0.35$ & Nonlinear cross-lineage transport ($8$-step ODE) \\
+Readout \& ensemble & $60$ calibration steps ($10\%$), $5$ seeds (\texttt{HMAC-SHA256}, \texttt{MASTER\_SEED=20261223}) & Rowwise-RMSE alignment \& variance reduction \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
 
 % ============================================================================
-% SECTION 3: EXPERIMENTAL RESULTS
+% SECTION 3: RESULTS
 % ============================================================================
 \section{Experimental Results}
+\label{sec:results}
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=\textwidth]{figures/fig1_benchmark_overview.pdf}
-    \caption{\textbf{Full official \texttt{neurips-2023-data} benchmark and single-variable ablation.} \textbf{A.}~Held-out \texttt{de\_test.h5ad} \texttt{MRRMSE} ($\downarrow$ better) comparing Timaeus core ($0.7741$, $3.5$\,s native / $6.1$\,s Docker) and Timaeus+ 5-seed ($0.7669$ native / $0.7674$ Docker) against official OpenProblems v1.0.0 reference entries. Error bars denote 76-compound $95\%$ cluster-bootstrap CIs. \textbf{B.}~5-fold compound-grouped CV inside \texttt{de\_train} ($61$ compounds) vs.\ held-out \texttt{de\_test} ($76$ compounds), demonstrating consistent fusion gains and the honest null effect of rank-4 SVD truncation over un-truncated rank-16.}
+    \caption{\textbf{Full official \texttt{neurips-2023-data} benchmark and ablation.} \textbf{A.}~Held-out \texttt{de\_test.h5ad} \texttt{MRRMSE} ($\downarrow$ better) for Timaeus core ($0.7741$, $3.5$\,s native / $6.1$\,s Docker) and Timaeus+ 5-seed ($0.7669$ native / $0.7674$ Docker) alongside published OpenProblems \texttt{v1.0.0} entries. Error bars show 76-compound $95\%$ cluster-bootstrap CIs. \textbf{B.}~5-fold compound-grouped CV inside \texttt{de\_train} ($61$ compounds) vs.\ held-out \texttt{de\_test} ($76$ compounds), showing consistent fusion gains and the null effect of rank-4 truncation.}
     \label{fig:benchmark}
 \end{figure}
 
-\subsection{Metric Parity and 5-Fold Compound-Grouped CV}
-Our evaluation harness reproduces the published OpenProblems \texttt{v1.0.0} control metrics on \texttt{de\_test.h5ad} to four decimal places (\texttt{zeros}: $\mathrm{MRRMSE} = 0.9179$; \texttt{mean\_per\_cell\_type\_and\_gene}: $0.8925$; \texttt{mean\_per\_compound\_and\_gene}: $0.9428$). Inside \texttt{de\_train.h5ad}, we partition all $119$ non-control \texttt{B}/\texttt{Myeloid} rows into $5$ amplitude-stratified compound folds ($61$ unique compounds), stripping held-out single-cell entries per fold and refitting both operators from scratch.
+\subsection{Metric Parity and 5-Fold Cross-Validation}
+Our scoring script reproduces the published OpenProblems \texttt{v1.0.0} control scores on \texttt{de\_test.h5ad} to four decimal places (\texttt{zeros}: $0.9179$; \texttt{mean\_per\_cell\_type\_and\_gene}: $0.8925$; \texttt{mean\_per\_compound\_and\_gene}: $0.9428$).
 
-On 5-fold CV (Table~\ref{tab:cv_and_test}), standalone \textbf{Timaeus} core achieves $\mathrm{MRRMSE} = 0.8548$ vs.\ $0.8626$ for standalone 5-seed flow, while convex fusion (\textbf{Timaeus+}, $0.55 / 0.45$) reaches $\mathbf{0.8409}$ ($\Delta = -0.0139$ vs.\ Timaeus core, 61-compound $95\%$ CI $[-0.0215, -0.0072]$, cluster-bootstrap $p = 0.0002$, compound Wilcoxon $p = 9.5 \times 10^{-6}$, winning on $49/61$ compounds).
+To evaluate design choices without touching \texttt{de\_test.h5ad}, we partition all $119$ non-control \texttt{B} and \texttt{Myeloid} rows in \texttt{de\_train.h5ad} into $5$ amplitude-stratified compound folds ($61$ unique compounds). Within each fold, we strip held-out single-cell metadata and refit both branches from scratch. As shown in Table~\ref{tab:cv_and_test}, the standalone \textbf{Timaeus} core reaches $\mathrm{MRRMSE} = 0.8548$ and standalone 5-seed flow reaches $0.8626$. Fusing both operators (\textbf{Timaeus+}) lowers 5-fold CV error to $\mathbf{0.8409}$, a change of $\Delta = -0.0139$ relative to the Timaeus core ($95\%$ CI $[-0.0215, -0.0072]$). The gain is significant under both cluster-bootstrap ($p = 0.0002$) and compound Wilcoxon ($p = 9.5 \times 10^{-6}$) tests, with lower error on $49/61$ compounds.
 
 \begin{table}[t]
 \centering
-\caption{\textbf{5-fold compound-grouped CV (\texttt{de\_train}, $n=119$ rows, $61$ compounds) and held-out \texttt{de\_test.h5ad} ($n=151$ rows, $76$ compounds) ablation.} All local runs execute the exact shipped \texttt{script.py} under \texttt{OMP\_NUM\_THREADS=2}.}
+\caption{\textbf{5-fold compound-grouped CV (\texttt{de\_train}, $61$ compounds) and held-out \texttt{de\_test.h5ad} ($76$ compounds) ablation.} Local runs execute the shipped \texttt{script.py} under \texttt{OMP\_NUM\_THREADS=2}.}
 \label{tab:cv_and_test}
 \resizebox{\textwidth}{!}{%
 \footnotesize
@@ -185,7 +238,7 @@ On 5-fold CV (Table~\ref{tab:cv_and_test}), standalone \textbf{Timaeus} core ach
 \midrule
 Flow only (rank-4 SVD, 5-seed) & 0.8626 & 0.7901 & 0.5643 & 0.4484 & 0.4256 & 0.4511 \\
 Flow only (rank-16 un-trunc, 5-seed) & 0.8599 & 0.7873 & 0.5640 & 0.4531 & 0.4297 & 0.4557 \\
-Timaeus core only ($w = 0.0$) & 0.8548 & 0.7741 & 0.5675 & 0.4644 & 0.4353 & 0.4668 \\
+Timaeus core only ($w_{\mathrm{flow}} = 0.0$) & 0.8548 & 0.7741 & 0.5675 & 0.4644 & 0.4353 & 0.4668 \\
 \rowcolor{HighlightTint}
 \textbf{Timaeus+ (5-seed, native CPU)} & \textbf{0.8409} & \textbf{0.7669} & \textbf{0.5536} & \textbf{0.4790} & \textbf{0.4508} & \textbf{0.4816} \\
 \rowcolor{HighlightTint}
@@ -196,16 +249,18 @@ Timaeus+ (rank-16 un-trunc, 5-seed) & 0.8401 & 0.7661 & 0.5540 & 0.4799 & 0.4517
 }
 \end{table}
 
-\subsection{Held-Out Official Benchmark and Container Verification}
-Table~\ref{tab:upstream_ref} places our native CPU and official \texttt{linux/amd64} Viash Docker (\texttt{openproblems/base\_python:1}) results alongside the published OpenProblems \texttt{v1.0.0} reference table. Inside the official Docker container, \texttt{viash 0.9.4 test} passes $1/1$ schema and execution checks ($26.1$\,s for 1-seed test default). On the full \texttt{de\_test.h5ad}:
+\subsection{Held-Out Benchmark and Official Viash Docker Verification}
+We verified the packaged component inside the official \texttt{openproblems/base\_python:1} container (\texttt{linux/amd64}) using \texttt{viash 0.9.4 test}, which passed $1/1$ schema and execution checks ($26.1$\,s for the 1-seed test default). Table~\ref{tab:upstream_ref} compares our native CPU and Viash Docker runs on the full \texttt{de\_test.h5ad} against the published OpenProblems \texttt{v1.0.0} reference table.
+
+The benchmark comparison yields two main findings:
 \begin{itemize}
-    \item Standalone \textbf{Timaeus} core reproduces bit-for-bit across native arm64 ($3.48$\,s) and \texttt{linux/amd64} Docker ($6.1$\,s) at $\mathrm{MRRMSE} = 0.7741$, already edging out the strongest published inductive baseline \texttt{scape} ($0.7748$, $8{,}392$\,s, $44.2$\,GB on Seqera Cloud).
-    \item Full 5-seed \textbf{Timaeus+} achieves $\mathrm{MRRMSE} = 0.7669$ ($95\%$ CI $[0.7102, 0.8278]$) natively ($34.39$\,s, $1.55$\,GiB peak RSS) and $0.7674$ inside the \texttt{linux/amd64} Docker container ($138.1$\,s under QEMU x86\_64 emulation), a $0.0005$ cross-architecture float32 reduction difference. Across all $5$ official metrics, both native and Docker runs improve over \texttt{scape}, \texttt{lstm\_gru\_cnn}, and \texttt{py\_boost}, trailing only transductive \texttt{nn\_retraining\_with\_pseudolabels} ($0.7562$).
+    \item \textbf{Zero-PyTorch statistical core.} Standalone \textbf{Timaeus} ($w_{\mathrm{flow}} = 0.0$) reproduces identically across native arm64 ($3.48$\,s) and \texttt{linux/amd64} Docker ($6.1$\,s) at $\mathrm{MRRMSE} = 0.7741$. This matches the point estimate of the strongest published inductive baseline, \texttt{scape} ($0.7748$, $8{,}392$\,s, $44.2$\,GB on Seqera Cloud), without neural training.
+    \item \textbf{Full dual-operator fusion.} Five-seed \textbf{Timaeus+} reaches $\mathrm{MRRMSE} = 0.7669$ ($95\%$ CI $[0.7102, 0.8278]$) natively ($34.39$\,s, $1.55$\,GiB peak RSS) and $0.7674$ inside the \texttt{linux/amd64} Viash Docker container ($138.1$\,s under x86\_64 emulation).\footnote{The $0.0005$ difference between native arm64 ($0.7669$) and \texttt{linux/amd64} Docker ($0.7674$) reflects standard cross-architecture FP32 reduction ordering in PyTorch; both native and Docker runs achieve better point estimates than \texttt{scape}, \texttt{lstm\_gru\_cnn}, and \texttt{py\_boost} on all four metrics reported in Table~\ref{tab:upstream_ref} (and on Spearman correlation in the verification logs).} Only the transductive \texttt{nn\_retraining\_with\_pseudolabels} ($0.7562$) reports a lower point estimate.
 \end{itemize}
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Published OpenProblems \texttt{v1.0.0} reference table on \texttt{neurips-2023-data} alongside local and Docker Timaeus-PP runs.} Upstream durations and memory were measured on Seqera Cloud and are not hardware-matched to local Apple Silicon or x86\_64 Docker timings.}
+\caption{\textbf{Published OpenProblems \texttt{v1.0.0} reference table on \texttt{neurips-2023-data} alongside local and Docker \texttt{timaeus\_pp} runs.} Upstream runtimes and memory were measured on Seqera Cloud and are not hardware-matched to local CPU or emulated Docker timings.}
 \label{tab:upstream_ref}
 \resizebox{\textwidth}{!}{%
 \footnotesize
@@ -218,7 +273,7 @@ Table~\ref{tab:upstream_ref} places our native CPU and official \texttt{linux/am
 \textbf{Timaeus+ (5-seed, native)} & \textbf{Inductive} & \textbf{0.7669} & \textbf{0.5536} & \textbf{0.4790} & \textbf{0.4816} & \textbf{34.4\,s / 1.55\,GiB \emph{(CPU)}} \\
 \rowcolor{HighlightTint}
 \textbf{Timaeus+ (5-seed, Docker)} & \textbf{Inductive} & \textbf{0.7674} & \textbf{0.5542} & \textbf{0.4784} & \textbf{0.4810} & \textbf{138.1\,s \emph{(x86\_64 Docker)}} \\
-Timaeus core ($w = 0.0$) & Inductive & 0.7741 & 0.5675 & 0.4644 & 0.4668 & 3.5\,s / 6.1\,s Docker \\
+Timaeus core ($w_{\mathrm{flow}} = 0.0$) & Inductive & 0.7741 & 0.5675 & 0.4644 & 0.4668 & 3.5\,s / 6.1\,s Docker \\
 \texttt{scape} & Inductive & 0.7748 & 0.5722 & 0.4728 & 0.4758 & 8,392\,s / 44.2\,GB \emph{(Cloud)} \\
 \texttt{lstm\_gru\_cnn\_ensemble} & Inductive & 0.7921 & 0.5756 & 0.4514 & 0.4552 & 6,026\,s / 50.3\,GB \emph{(Cloud)} \\
 \texttt{py\_boost} & Inductive & 0.7957 & 0.5609 & 0.4607 & 0.4638 & 151\,s / 22.2\,GB \emph{(Cloud)} \\
@@ -227,30 +282,29 @@ Timaeus core ($w = 0.0$) & Inductive & 0.7741 & 0.5675 & 0.4644 & 0.4668 & 3.5\,
 }
 \end{table}
 
-\subsection{Paired Compound Analysis, Negative Ablation, and Failure Modes}
+\subsection{Ablations and Failure Modes}
+\label{sec:ablation}
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=\textwidth]{figures/fig2_paired_compounds.pdf}
-    \caption{\textbf{Compound-level paired comparison and lineage error distribution (official Docker outputs).} \textbf{A.}~Timaeus+ improves over standalone Timaeus core on $61/76$ compounds in x86\_64 Docker ($62/76$ native CPU, Wilcoxon $p = 1.08 \times 10^{-5}$). \textbf{B.}~Prediction error is substantially higher on \texttt{Myeloid cells} ($\mathrm{MRRMSE} = 0.863$) than on \texttt{B cells} ($\mathrm{MRRMSE} = 0.672$), reflecting higher myeloid transcriptional variance.}
+    \caption{\textbf{Per-compound paired error and lineage breakdown (official Docker outputs).} \textbf{A.}~Timaeus+ improves over standalone Timaeus core on $61/76$ compounds in x86\_64 Docker ($62/76$ native CPU, Wilcoxon $p = 1.08 \times 10^{-5}$). \textbf{B.}~Error is higher on \texttt{Myeloid cells} ($\mathrm{MRRMSE} = 0.863$) than on \texttt{B cells} ($\mathrm{MRRMSE} = 0.672$).}
     \label{fig:compounds}
 \end{figure}
 
-Figure~\ref{fig:compounds} dissects the gains and remaining failure modes on \texttt{de\_test.h5ad}:
+Figure~\ref{fig:compounds} breaks down where the gains come from and where the method still struggles:
 \begin{enumerate}
-    \item \textbf{Where the gain comes from.} Fusing \textbf{Timaeus} + \textbf{Timaeus+} reduces \texttt{MRRMSE} by $-0.0072$ over standalone Timaeus core ($95\%$ CI $[-0.0133, -0.0003]$, bootstrap $p = 0.0402$, compound Wilcoxon $p = 1.08 \times 10^{-5}$, winning on $62/76$ compounds) and by $-0.0232$ over standalone 5-seed flow ($60/76$ compounds, Wilcoxon $p = 1.09 \times 10^{-8}$). Under Bonferroni correction across the 6-comparison MRRMSE ablation family ($\alpha = 0.0083$), the compound signed-rank test ($p_{\mathrm{adj}} = 6.47 \times 10^{-5}$) remains significant while the row-weighted percentile bootstrap ($p_{\mathrm{adj}} = 0.2412$) is sensitive to a small number of high-amplitude outlier compounds.
-    \item \textbf{Honest negative result on rank-4 SVD truncation.} Holding every other hyperparameter and seed fixed, projecting rank-16 flow adapters to effective rank-4 slightly worsens standalone flow ($+0.0028$, $p = 0.0326$) and has no statistically significant effect on the full ensemble ($+0.0007$, $95\%$ CI $[-0.0003, +0.0018]$, $p = 0.1538$, $31/76$ compounds). We keep the shipped component frozen at effective rank-4 to avoid post-hoc tuning on \texttt{de\_test.h5ad}.
-    \item \textbf{Lineage asymmetry.} Error is markedly higher on \texttt{Myeloid cells} ($\mathrm{MRRMSE} = 0.8631$, $n = 75$) than on \texttt{B cells} ($\mathrm{MRRMSE} = 0.6719$, $n = 76$), driven by stronger myeloid-specific transcriptional programs and larger inter-compound variance.
+    \item \textbf{Dual-operator complementarity.} Fusing \textbf{Timaeus} and the conditional flow branch (\textbf{Timaeus+}) improves \texttt{MRRMSE} by $-0.0072$ over the standalone statistical core ($95\%$ CI $[-0.0133, -0.0003]$, compound Wilcoxon $p = 1.08 \times 10^{-5}$), lowering error on $62/76$ compounds natively and $61/76$ in Docker. Relative to standalone 5-seed flow, fusion lowers \texttt{MRRMSE} by $-0.0232$ ($60/76$ compounds, $p = 1.09 \times 10^{-8}$).\footnote{Under Bonferroni correction across the prespecified 6-comparison MRRMSE ablation family ($\alpha = 0.0083$), the compound Wilcoxon test remains significant ($p_{\mathrm{adj}} = 6.47 \times 10^{-5}$), whereas the row-weighted percentile bootstrap ($p = 0.0402$, $p_{\mathrm{adj}} = 0.2412$) is wider due to high-leverage extreme-amplitude compounds.}
+    \item \textbf{Negative result on rank-4 SVD truncation.} Holding every other setting fixed, truncating rank-16 flow adapters to effective rank-4 degrades standalone flow by $+0.0028$ ($p = 0.0326$) and has no statistically significant effect on the fused ensemble ($+0.0007$, $95\%$ CI $[-0.0003, +0.0018]$, $p = 0.1538$). The gain comes from combining the two coordinate representations, not from adapter rank compression.
+    \item \textbf{Myeloid variance bottleneck.} Error is higher on \texttt{Myeloid cells} ($\mathrm{MRRMSE} = 0.8631$, $n = 75$) than on \texttt{B cells} ($\mathrm{MRRMSE} = 0.6719$, $n = 76$), which may reflect stronger myeloid-specific transcriptional shifts and higher inter-compound amplitude variance.
 \end{enumerate}
 
 % ============================================================================
-% SECTION 4: CONCLUSION & REPRODUCIBILITY
+% SECTION 4: CONCLUSION
 % ============================================================================
-\section{Conclusion and Reproducibility}
+\section{Conclusion}
 
-Timaeus-PP demonstrates that a lightweight, deterministic CPU pipeline combining a Wiener-filtered multi-view spectral/kernel estimator with a frozen-chart Gaussian-probit conditional flow matches or outperforms heavyweight inductive baselines on the full OpenProblems NeurIPS 2023 Perturbation Prediction dataset in under a minute on two CPU threads.
-
-All code, unit tests (passing on GitHub Actions CI), exact SHA-256 dataset and script digests, and the standalone Viash component are available at \url{https://github.com/merklebonsai/timaeus-perturbation-prediction}.
+Timaeus Perturbation Prediction separates a Wiener-filtered spectral/kernel core from a frozen-chart conditional flow residual branch. On the full OpenProblems NeurIPS 2023 benchmark, this dual-operator design reaches $\mathrm{MRRMSE} = 0.7669$ natively ($34.39$\,s on two CPU threads) and $0.7674$ inside the official Viash Docker container, improving over the strongest published inductive baseline (\texttt{scape}, $0.7748$). All code, unit tests (verified on GitHub Actions CI), exact dataset SHA-256 digests, and the standalone Viash component are open-sourced at \url{https://github.com/merklebonsai/timaeus-perturbation-prediction}.
 
 \bibliographystyle{plainnat}
 \bibliography{references}

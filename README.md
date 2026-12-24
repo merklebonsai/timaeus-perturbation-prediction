@@ -1,4 +1,4 @@
-# Timaeus-PP — OpenProblems `task_perturbation_prediction` (`v1.0.0`)
+# Timaeus Perturbation Prediction (`timaeus_pp`) — OpenProblems `task_perturbation_prediction` (`v1.0.0`)
 
 Standalone Viash method component (`timaeus_pp`) and reproducible verification, 5-fold cross-validation, single-variable ablation, and compound-grouped cluster-bootstrap suite for **OpenProblems `task_perturbation_prediction` (`v1.0.0`, `neurips-2023-data`)** — evaluating **missing compound × cell-type DE response prediction for 76 compounds whose T/NK source-lineage responses are observed in `de_train.h5ad`** (144 total small-molecule perturbations across primary human PBMC cell types, 5,317 differentially expressed genes, with target cell-type identities given in `id_map.csv`), rather than zero-shot extrapolation to unseen chemical entities.
 
