@@ -1,0 +1,23 @@
+[project]
+name = "timaeus-perturbation-prediction"
+version = "0.1.0"
+description = "Timaeus-PP standalone Viash component and verification suite for OpenProblems task_perturbation_prediction (NeurIPS 2023)."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+    "anndata>=0.10",
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "scikit-learn>=1.4",
+    "scipy>=1.11",
+    "torch>=2.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["src"]

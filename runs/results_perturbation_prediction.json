@@ -1,0 +1,3818 @@
+{
+  "schema_version": "timaeus_pp_audit_v2",
+  "timestamp_utc": "2026-12-24T05:48:44.302982+00:00",
+  "component": {
+    "method_id": "timaeus_pp",
+    "script_path": "viash_component/timaeus_pp/script.py",
+    "script_sha256": "da3b9d77062fed8a959781605396139fec38e2dac13f82a9b7f90bc86732368b",
+    "config_path": "viash_component/timaeus_pp/config.vsh.yaml",
+    "config_sha256": "97fd5011017e559547f4ee3c3fb25c290f12c1239e8c2c0c80df6b219784f514",
+    "default_n_seeds": 5,
+    "default_flow_weight": 0.45,
+    "master_seed": 20261223,
+    "seed_namespace": "viash_timaeus",
+    "derived_seeds": {
+      "seed_0": {
+        "codec": 457062828,
+        "base": 1467620882,
+        "wm_d": 2123749439,
+        "snap": 3033668001
+      },
+      "seed_1": {
+        "codec": 2762378151,
+        "base": 3054616981,
+        "wm_d": 911612097,
+        "snap": 1046420687
+      },
+      "seed_2": {
+        "codec": 806420313,
+        "base": 374517130,
+        "wm_d": 3505714516,
+        "snap": 1343472935
+      },
+      "seed_3": {
+        "codec": 1026666609,
+        "base": 4077324164,
+        "wm_d": 2105239702,
+        "snap": 1109624822
+      },
+      "seed_4": {
+        "codec": 1078542861,
+        "base": 2295400986,
+        "wm_d": 2270648176,
+        "snap": 2221518119
+      }
+    },
+    "flow_interpolation": "linear_conditional_flow: z_t = (1 - t) * z_0 + t * z_1",
+    "svd_truncation": "Effective rank-4 SVD adapter projection (exact FP64 SVD zero-padded to rank-16, cast back to FP32)"
+  },
+  "environment": {
+    "platform": "macOS-27.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "python_version": "3.11.15",
+    "cpu_count": 16,
+    "omp_num_threads": 2,
+    "openblas_num_threads": 2,
+    "mkl_num_threads": 2,
+    "torch_num_threads": 2,
+    "packages": {
+      "torch": "2.15.0",
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "scikit-learn": "1.9.1",
+      "anndata": "0.12.19",
+      "pandas": "2.3.3"
+    }
+  },
+  "inputs": {
+    "dataset_id": "neurips-2023-data",
+    "data_acquisition_command": "aws s3 sync --no-sign-request s3://openproblems-bio/public/neurips-2023-competition/workflow-resources/neurips-2023-data/ tasks/perturbation_prediction/data/neurips-2023-data/",
+    "data_resolution_mode": "workspace_readonly_fallback",
+    "files": {
+      "de_train.h5ad": {
+        "sha256": "532d0ffa616233ba571d2300813cffc8bcdd0f83a78de7119cb229df8334e375",
+        "size_bytes": 183170148,
+        "shape": [
+          402,
+          5317
+        ]
+      },
+      "id_map.csv": {
+        "sha256": "e19b02ecb3f9a69c235798ffb5ab1f50d6d1961b4f296580652b36a622669025",
+        "size_bytes": 3860,
+        "n_rows": 151,
+        "n_unique_compounds": 76
+      },
+      "de_test.h5ad": {
+        "sha256": "5746d870d61e453b8b404b512dbe310b961f38f1a5b5ca1c67ca243d673e868d",
+        "size_bytes": 109136932,
+        "shape": [
+          151,
+          5317
+        ]
+      }
+    },
+    "zero_overlap_train_test_pairs_verified": true
+  },
+  "cli_end_to_end_verification": {
+    "n_seeds_evaluated": 5,
+    "runs": {
+      "timaeus_pp_5seed": {
+        "command": "OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 python viash_component/timaeus_pp/script.py --de_train <de_train.h5ad> --id_map <id_map.csv> --output pred_5seed.h5ad --n_seeds 5 --flow_weight 0.45",
+        "n_seeds": 5,
+        "flow_weight": 0.45,
+        "output_path": "work/pred_5seed.h5ad",
+        "output_sha256": "32a079e129b88afb61cc67d1045408b49284b0c7041065c449d442f47fb23306",
+        "output_size_bytes": 6344613,
+        "wall_time_end_to_end_sec": 34.388162415940315,
+        "internal_run_method_sec": 32.6,
+        "user_cpu_sec": 33.39,
+        "sys_cpu_sec": 5.1,
+        "peak_rss_mb": 1587.578125,
+        "peak_memory_footprint_mb": 1369.9550704956055,
+        "contract": {
+          "shape": [
+            151,
+            5317
+          ],
+          "method_id": "timaeus_pp",
+          "dataset_id": "neurips-2023-data",
+          "min_val": -4.0,
+          "max_val": 4.0,
+          "all_finite": true,
+          "obs_names_exact_match": true,
+          "var_names_exact_match": true
+        },
+        "metrics": {
+          "overall": {
+            "mean_rowwise_rmse": 0.7668833479275989,
+            "mean_rowwise_mae": 0.5536242142766905,
+            "mean_rowwise_pearson": 0.47904673052917407,
+            "mean_rowwise_spearman": 0.450840192897938,
+            "mean_rowwise_cosine": 0.4815830270919058
+          },
+          "by_cell_type": {
+            "B cells": {
+              "n_rows": 76,
+              "n_compounds": 76,
+              "mean_rowwise_rmse": 0.6719036623824681,
+              "mean_rowwise_mae": 0.48452762751944406,
+              "mean_rowwise_pearson": 0.4709814834462421,
+              "mean_rowwise_spearman": 0.43840726739450436,
+              "mean_rowwise_cosine": 0.4752050716249976
+            },
+            "Myeloid cells": {
+              "n_rows": 75,
+              "n_compounds": 75,
+              "mean_rowwise_rmse": 0.8631294292799984,
+              "mean_rowwise_mae": 0.6236420888573668,
+              "mean_rowwise_pearson": 0.4872195142398786,
+              "mean_rowwise_spearman": 0.4634388907414174,
+              "mean_rowwise_cosine": 0.48804602196503943
+            }
+          }
+        }
+      },
+      "timaeus_pp_1seed": {
+        "command": "OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 python viash_component/timaeus_pp/script.py --de_train <de_train.h5ad> --id_map <id_map.csv> --output pred_smoke_1seed.h5ad --n_seeds 1 --flow_weight 0.45",
+        "n_seeds": 1,
+        "flow_weight": 0.45,
+        "output_path": "work/pred_smoke_1seed.h5ad",
+        "output_sha256": "e1fb077d9b6bbe39800c6b682aa1b588224043b37014af25a97e097f0f7dc048",
+        "output_size_bytes": 6344245,
+        "wall_time_end_to_end_sec": 9.941527375020087,
+        "internal_run_method_sec": 8.2,
+        "user_cpu_sec": 9.59,
+        "sys_cpu_sec": 1.22,
+        "peak_rss_mb": 1565.078125,
+        "peak_memory_footprint_mb": 1352.345718383789,
+        "contract": {
+          "shape": [
+            151,
+            5317
+          ],
+          "method_id": "timaeus_pp",
+          "dataset_id": "neurips-2023-data",
+          "min_val": -4.0,
+          "max_val": 4.0,
+          "all_finite": true,
+          "obs_names_exact_match": true,
+          "var_names_exact_match": true
+        },
+        "metrics": {
+          "overall": {
+            "mean_rowwise_rmse": 0.7672667504924953,
+            "mean_rowwise_mae": 0.5536723830677268,
+            "mean_rowwise_pearson": 0.4768815787437923,
+            "mean_rowwise_spearman": 0.4490333103014591,
+            "mean_rowwise_cosine": 0.47950689945642533
+          },
+          "by_cell_type": {
+            "B cells": {
+              "n_rows": 76,
+              "n_compounds": 76,
+              "mean_rowwise_rmse": 0.6725970671894386,
+              "mean_rowwise_mae": 0.48512573463346886,
+              "mean_rowwise_pearson": 0.46810346260311325,
+              "mean_rowwise_spearman": 0.4357191471993542,
+              "mean_rowwise_cosine": 0.4723575884848886
+            },
+            "Myeloid cells": {
+              "n_rows": 75,
+              "n_compounds": 75,
+              "mean_rowwise_rmse": 0.8631986962395928,
+              "mean_rowwise_mae": 0.6231329868144415,
+              "mean_rowwise_pearson": 0.4857767364330137,
+              "mean_rowwise_spearman": 0.462524995578259,
+              "mean_rowwise_cosine": 0.48675153457424924
+            }
+          }
+        }
+      },
+      "operator_b_only": {
+        "command": "OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 python viash_component/timaeus_pp/script.py --de_train <de_train.h5ad> --id_map <id_map.csv> --output pred_op_b_only.h5ad --n_seeds 0 --flow_weight 0.0",
+        "n_seeds": 0,
+        "flow_weight": 0.0,
+        "output_path": "work/pred_op_b_only.h5ad",
+        "output_sha256": "6d66a09da26cce1110c2427c901fa4b16ab72bb970040226eb15dd2996567b74",
+        "output_size_bytes": 6344930,
+        "wall_time_end_to_end_sec": 3.4809359170030802,
+        "internal_run_method_sec": 1.9,
+        "user_cpu_sec": 3.32,
+        "sys_cpu_sec": 0.26,
+        "peak_rss_mb": 1291.453125,
+        "peak_memory_footprint_mb": 1088.4548645019531,
+        "contract": {
+          "shape": [
+            151,
+            5317
+          ],
+          "method_id": "timaeus_pp",
+          "dataset_id": "neurips-2023-data",
+          "min_val": -4.0,
+          "max_val": 4.0,
+          "all_finite": true,
+          "obs_names_exact_match": true,
+          "var_names_exact_match": true
+        },
+        "metrics": {
+          "overall": {
+            "mean_rowwise_rmse": 0.7741151619284597,
+            "mean_rowwise_mae": 0.5675424425425549,
+            "mean_rowwise_pearson": 0.46442710685813393,
+            "mean_rowwise_spearman": 0.4353495924009062,
+            "mean_rowwise_cosine": 0.46677120674192774
+          },
+          "by_cell_type": {
+            "B cells": {
+              "n_rows": 76,
+              "n_compounds": 76,
+              "mean_rowwise_rmse": 0.6787012625949361,
+              "mean_rowwise_mae": 0.49545636606157484,
+              "mean_rowwise_pearson": 0.45804893140945235,
+              "mean_rowwise_spearman": 0.42452650157645316,
+              "mean_rowwise_cosine": 0.4621814089156297
+            },
+            "Myeloid cells": {
+              "n_rows": 75,
+              "n_compounds": 75,
+              "mean_rowwise_rmse": 0.8708012465864304,
+              "mean_rowwise_mae": 0.640589666709948,
+              "mean_rowwise_pearson": 0.47089032464613134,
+              "mean_rowwise_spearman": 0.4463169911030185,
+              "mean_rowwise_cosine": 0.47142220187257644
+            }
+          }
+        }
+      },
+      "operator_a_r4_1seed": {
+        "command": "OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 python viash_component/timaeus_pp/script.py --de_train <de_train.h5ad> --id_map <id_map.csv> --output pred_op_a_r4_1seed.h5ad --n_seeds 1 --flow_weight 1.0",
+        "n_seeds": 1,
+        "flow_weight": 1.0,
+        "output_path": "work/pred_op_a_r4_1seed.h5ad",
+        "output_sha256": "733390aa48ad2488e2ef70cd00bc934500ef88808393c9d92fbb317bcc3c704f",
+        "output_size_bytes": 6343846,
+        "wall_time_end_to_end_sec": 10.020721416920424,
+        "internal_run_method_sec": 8.3,
+        "user_cpu_sec": 9.64,
+        "sys_cpu_sec": 1.23,
+        "peak_rss_mb": 1567.953125,
+        "peak_memory_footprint_mb": 1350.6738662719727,
+        "contract": {
+          "shape": [
+            151,
+            5317
+          ],
+          "method_id": "timaeus_pp",
+          "dataset_id": "neurips-2023-data",
+          "min_val": -4.0,
+          "max_val": 4.0,
+          "all_finite": true,
+          "obs_names_exact_match": true,
+          "var_names_exact_match": true
+        },
+        "metrics": {
+          "overall": {
+            "mean_rowwise_rmse": 0.7933544613538993,
+            "mean_rowwise_mae": 0.5665195959845659,
+            "mean_rowwise_pearson": 0.43858809401574167,
+            "mean_rowwise_spearman": 0.41689873739709016,
+            "mean_rowwise_cosine": 0.44145624298081704
+          },
+          "by_cell_type": {
+            "B cells": {
+              "n_rows": 76,
+              "n_compounds": 76,
+              "mean_rowwise_rmse": 0.6904222660341945,
+              "mean_rowwise_mae": 0.49431183160996844,
+              "mean_rowwise_pearson": 0.4375625596517729,
+              "mean_rowwise_spearman": 0.409798420409116,
+              "mean_rowwise_cosine": 0.4416223690591785
+            },
+            "Myeloid cells": {
+              "n_rows": 75,
+              "n_compounds": 75,
+              "mean_rowwise_rmse": 0.8976590859445338,
+              "mean_rowwise_mae": 0.6396901305508247,
+              "mean_rowwise_pearson": 0.4396273021712303,
+              "mean_rowwise_spearman": 0.42409372527823724,
+              "mean_rowwise_cosine": 0.44128790188807754
+            }
+          }
+        }
+      },
+      "operator_a_r4_5seed": {
+        "command": "OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 python viash_component/timaeus_pp/script.py --de_train <de_train.h5ad> --id_map <id_map.csv> --output pred_op_a_r4_5seed.h5ad --n_seeds 5 --flow_weight 1.0",
+        "n_seeds": 5,
+        "flow_weight": 1.0,
+        "output_path": "work/pred_op_a_r4_5seed.h5ad",
+        "output_sha256": "970b24d0fed9ec74b7e77f69154cc6a187a1dbf24375a2a0d81b84c80f519023",
+        "output_size_bytes": 6343333,
+        "wall_time_end_to_end_sec": 36.707314333179966,
+        "internal_run_method_sec": 34.8,
+        "user_cpu_sec": 35.44,
+        "sys_cpu_sec": 5.19,
+        "peak_rss_mb": 1592.03125,
+        "peak_memory_footprint_mb": 1379.6113662719727,
+        "contract": {
+          "shape": [
+            151,
+            5317
+          ],
+          "method_id": "timaeus_pp",
+          "dataset_id": "neurips-2023-data",
+          "min_val": -4.0,
+          "max_val": 4.0,
+          "all_finite": true,
+          "obs_names_exact_match": true,
+          "var_names_exact_match": true
+        },
+        "metrics": {
+          "overall": {
+            "mean_rowwise_rmse": 0.7901133009454581,
+            "mean_rowwise_mae": 0.5643226819948822,
+            "mean_rowwise_pearson": 0.4484038382884519,
+            "mean_rowwise_spearman": 0.42556658786486556,
+            "mean_rowwise_cosine": 0.4511079693175761
+          },
+          "by_cell_type": {
+            "B cells": {
+              "n_rows": 76,
+              "n_compounds": 76,
+              "mean_rowwise_rmse": 0.686370541823235,
+              "mean_rowwise_mae": 0.4907472042786938,
+              "mean_rowwise_pearson": 0.44974822681580295,
+              "mean_rowwise_spearman": 0.4220780072752269,
+              "mean_rowwise_cosine": 0.45388521188335273
+            },
+            "Myeloid cells": {
+              "n_rows": 75,
+              "n_compounds": 75,
+              "mean_rowwise_rmse": 0.8952392968559771,
+              "mean_rowwise_mae": 0.63887916608062,
+              "mean_rowwise_pearson": 0.4470415245807362,
+              "mean_rowwise_spearman": 0.42910168286236605,
+              "mean_rowwise_cosine": 0.44829369685092246
+            }
+          }
+        }
+      }
+    },
+    "cross_run_algebraic_parity": {
+      "timaeus_pp_5seed_vs_0.55_op_b_plus_0.45_op_a_max_abs_diff": 1.4481381050757136e-05,
+      "timaeus_pp_1seed_vs_0.55_op_b_plus_0.45_op_a_max_abs_diff": 2.2667241421636675e-06
+    },
+    "in_memory_vs_cli_parity": {
+      "timaeus_pp_5seed_max_abs_diff_vs_cli": 2.738374098365526e-06,
+      "timaeus_pp_1seed_max_abs_diff_vs_cli": 1.4065550014707995e-06,
+      "operator_b_only_max_abs_diff_vs_cli": 0.0,
+      "operator_a_r4_5seed_max_abs_diff_vs_cli": 3.1944858230437134e-05
+    }
+  },
+  "de_test_benchmark": {
+    "n_train_rows": 402,
+    "n_test_rows": 151,
+    "n_test_compounds": 76,
+    "n_genes": 5317,
+    "local_controls_4decimal_parity_verified": true,
+    "controls": {
+      "zeros": {
+        "overall": {
+          "mean_rowwise_rmse": 0.9179251134163646,
+          "mean_rowwise_mae": 0.6350865064264987,
+          "mean_rowwise_pearson": 0.0,
+          "mean_rowwise_spearman": 0.0,
+          "mean_rowwise_cosine": 0.0
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 76,
+            "n_compounds": 76,
+            "mean_rowwise_rmse": 0.8156235192385071,
+            "mean_rowwise_mae": 0.5590471242017487,
+            "mean_rowwise_pearson": 0.0,
+            "mean_rowwise_spearman": 0.0,
+            "mean_rowwise_cosine": 0.0
+          },
+          "Myeloid cells": {
+            "n_rows": 75,
+            "n_compounds": 75,
+            "mean_rowwise_rmse": 1.0215907288499269,
+            "mean_rowwise_mae": 0.7121397470809118,
+            "mean_rowwise_pearson": 0.0,
+            "mean_rowwise_spearman": 0.0,
+            "mean_rowwise_cosine": 0.0
+          }
+        }
+      },
+      "mean_per_cell_type_and_gene": {
+        "overall": {
+          "mean_rowwise_rmse": 0.8924737925278602,
+          "mean_rowwise_mae": 0.6437164846078967,
+          "mean_rowwise_pearson": 0.29715178595653347,
+          "mean_rowwise_spearman": 0.2805705674869601,
+          "mean_rowwise_cosine": 0.30174747985532346
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 76,
+            "n_compounds": 76,
+            "mean_rowwise_rmse": 0.7867991976417342,
+            "mean_rowwise_mae": 0.563515826431035,
+            "mean_rowwise_pearson": 0.3151887162154549,
+            "mean_rowwise_spearman": 0.300192667221361,
+            "mean_rowwise_cosine": 0.32157112943107374
+          },
+          "Myeloid cells": {
+            "n_rows": 75,
+            "n_compounds": 75,
+            "mean_rowwise_rmse": 0.9995573820124677,
+            "mean_rowwise_mae": 0.7249864848937831,
+            "mean_rowwise_pearson": 0.27887436329415966,
+            "mean_rowwise_spearman": 0.2606868397561006,
+            "mean_rowwise_cosine": 0.2816595149518965
+          }
+        }
+      },
+      "mean_per_compound_and_gene": {
+        "overall": {
+          "mean_rowwise_rmse": 0.9428129983396522,
+          "mean_rowwise_mae": 0.6978647768457049,
+          "mean_rowwise_pearson": 0.2593849023659034,
+          "mean_rowwise_spearman": 0.24250862465165082,
+          "mean_rowwise_cosine": 0.26282712228801497
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 76,
+            "n_compounds": 76,
+            "mean_rowwise_rmse": 0.8362937343789159,
+            "mean_rowwise_mae": 0.6200316855910438,
+            "mean_rowwise_pearson": 0.2838176211052935,
+            "mean_rowwise_spearman": 0.2597354798773496,
+            "mean_rowwise_cosine": 0.2879203908491513
+          },
+          "Myeloid cells": {
+            "n_rows": 75,
+            "n_compounds": 75,
+            "mean_rowwise_rmse": 1.0507525191531983,
+            "mean_rowwise_mae": 0.776735642650428,
+            "mean_rowwise_pearson": 0.23462641404332146,
+            "mean_rowwise_spearman": 0.22505207802294283,
+            "mean_rowwise_cosine": 0.2373992768127302
+          }
+        }
+      }
+    },
+    "direct_cli_output_scores": {
+      "timaeus_pp_5seed_cli_output": {
+        "overall": {
+          "mean_rowwise_rmse": 0.7668833479275989,
+          "mean_rowwise_mae": 0.5536242142766905,
+          "mean_rowwise_pearson": 0.47904673052917407,
+          "mean_rowwise_spearman": 0.450840192897938,
+          "mean_rowwise_cosine": 0.4815830270919058
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 76,
+            "n_compounds": 76,
+            "mean_rowwise_rmse": 0.6719036623824681,
+            "mean_rowwise_mae": 0.48452762751944406,
+            "mean_rowwise_pearson": 0.4709814834462421,
+            "mean_rowwise_spearman": 0.43840726739450436,
+            "mean_rowwise_cosine": 0.4752050716249976
+          },
+          "Myeloid cells": {
+            "n_rows": 75,
+            "n_compounds": 75,
+            "mean_rowwise_rmse": 0.8631294292799984,
+            "mean_rowwise_mae": 0.6236420888573668,
+            "mean_rowwise_pearson": 0.4872195142398786,
+            "mean_rowwise_spearman": 0.4634388907414174,
+            "mean_rowwise_cosine": 0.48804602196503943
+          }
+        }
+      }
+    },
+    "single_variable_ablation_arms": {
+      "operator_b_only": {
+        "overall": {
+          "mean_rowwise_rmse": 0.7741151619284597,
+          "mean_rowwise_mae": 0.5675424425425549,
+          "mean_rowwise_pearson": 0.46442710685813393,
+          "mean_rowwise_spearman": 0.4353495924009062,
+          "mean_rowwise_cosine": 0.46677120674192774
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 76,
+            "n_compounds": 76,
+            "mean_rowwise_rmse": 0.6787012625949361,
+            "mean_rowwise_mae": 0.49545636606157484,
+            "mean_rowwise_pearson": 0.45804893140945235,
+            "mean_rowwise_spearman": 0.42452650157645316,
+            "mean_rowwise_cosine": 0.4621814089156297
+          },
+          "Myeloid cells": {
+            "n_rows": 75,
+            "n_compounds": 75,
+            "mean_rowwise_rmse": 0.8708012465864304,
+            "mean_rowwise_mae": 0.640589666709948,
+            "mean_rowwise_pearson": 0.47089032464613134,
+            "mean_rowwise_spearman": 0.4463169911030185,
+            "mean_rowwise_cosine": 0.47142220187257644
+          }
+        }
+      },
+      "operator_a_r4_1seed": {
+        "overall": {
+          "mean_rowwise_rmse": 0.7933544603107999,
+          "mean_rowwise_mae": 0.56651959427968,
+          "mean_rowwise_pearson": 0.4385881018423701,
+          "mean_rowwise_spearman": 0.41689872280958706,
+          "mean_rowwise_cosine": 0.4414562509593333
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 76,
+            "n_compounds": 76,
+            "mean_rowwise_rmse": 0.6904222633226843,
+            "mean_rowwise_mae": 0.49431182774844823,
+            "mean_rowwise_pearson": 0.43756257472165,
+            "mean_rowwise_spearman": 0.4097983863539361,
+            "mean_rowwise_cosine": 0.4416223846259539
+          },
+          "Myeloid cells": {
+            "n_rows": 75,
+            "n_compounds": 75,
+            "mean_rowwise_rmse": 0.8976590865920904,
+            "mean_rowwise_mae": 0.6396901310313284,
+            "mean_rowwise_pearson": 0.4396273026580332,
+            "mean_rowwise_spearman": 0.42409373041798,
+            "mean_rowwise_cosine": 0.4412879021771578
+          }
+        }
+      },
+      "operator_a_r4_5seed": {
+        "overall": {
+          "mean_rowwise_rmse": 0.790113302498579,
+          "mean_rowwise_mae": 0.5643226712186262,
+          "mean_rowwise_pearson": 0.44840384680799766,
+          "mean_rowwise_spearman": 0.425566597721279,
+          "mean_rowwise_cosine": 0.4511079742166625
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 76,
+            "n_compounds": 76,
+            "mean_rowwise_rmse": 0.6863705330733111,
+            "mean_rowwise_mae": 0.4907471887686277,
+            "mean_rowwise_pearson": 0.44974822440974194,
+            "mean_rowwise_spearman": 0.42207798381909695,
+            "mean_rowwise_cosine": 0.4538852077991167
+          },
+          "Myeloid cells": {
+            "n_rows": 75,
+            "n_compounds": 75,
+            "mean_rowwise_rmse": 0.8952393088495173,
+            "mean_rowwise_mae": 0.6388791601012913,
+            "mean_rowwise_pearson": 0.44704154417156333,
+            "mean_rowwise_spearman": 0.4291017264754899,
+            "mean_rowwise_cosine": 0.4482937108531089
+          }
+        }
+      },
+      "operator_a_r16_untruncated_1seed": {
+        "overall": {
+          "mean_rowwise_rmse": 0.7904096103702267,
+          "mean_rowwise_mae": 0.5657350340839779,
+          "mean_rowwise_pearson": 0.44638462563398074,
+          "mean_rowwise_spearman": 0.42372422475581156,
+          "mean_rowwise_cosine": 0.4488872129717169
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 76,
+            "n_compounds": 76,
+            "mean_rowwise_rmse": 0.6896808495524509,
+            "mean_rowwise_mae": 0.49438033577035034,
+            "mean_rowwise_pearson": 0.4439228565196401,
+            "mean_rowwise_spearman": 0.4156299600510016,
+            "mean_rowwise_cosine": 0.4477169455392379
+          },
+          "Myeloid cells": {
+            "n_rows": 75,
+            "n_compounds": 75,
+            "mean_rowwise_rmse": 0.8924814213322395,
+            "mean_rowwise_mae": 0.6380411283751205,
+            "mean_rowwise_pearson": 0.4488792183365126,
+            "mean_rowwise_spearman": 0.43192641299001905,
+            "mean_rowwise_cosine": 0.4500730839699622
+          }
+        }
+      },
+      "operator_a_r16_untruncated_5seed": {
+        "overall": {
+          "mean_rowwise_rmse": 0.7872977752419631,
+          "mean_rowwise_mae": 0.5640098646896896,
+          "mean_rowwise_pearson": 0.45307349088458515,
+          "mean_rowwise_spearman": 0.4297043146067691,
+          "mean_rowwise_cosine": 0.4557346235488226
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 76,
+            "n_compounds": 76,
+            "mean_rowwise_rmse": 0.6851734757765382,
+            "mean_rowwise_mae": 0.49146559929359374,
+            "mean_rowwise_pearson": 0.4533040116820521,
+            "mean_rowwise_spearman": 0.4250301628811271,
+            "mean_rowwise_cosine": 0.45727505683691166
+          },
+          "Myeloid cells": {
+            "n_rows": 75,
+            "n_compounds": 75,
+            "mean_rowwise_rmse": 0.8907837320335936,
+            "mean_rowwise_mae": 0.6375213869577336,
+            "mean_rowwise_pearson": 0.45283989647648504,
+            "mean_rowwise_spearman": 0.4344407883554196,
+            "mean_rowwise_cosine": 0.4541736511502258
+          }
+        }
+      },
+      "timaeus_pp_1seed": {
+        "overall": {
+          "mean_rowwise_rmse": 0.7672667500607869,
+          "mean_rowwise_mae": 0.5536723826979733,
+          "mean_rowwise_pearson": 0.47688158152661947,
+          "mean_rowwise_spearman": 0.4490333162002854,
+          "mean_rowwise_cosine": 0.4795069021494316
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 76,
+            "n_compounds": 76,
+            "mean_rowwise_rmse": 0.6725970662303647,
+            "mean_rowwise_mae": 0.4851257335291173,
+            "mean_rowwise_pearson": 0.4681034669851943,
+            "mean_rowwise_spearman": 0.4357191576202562,
+            "mean_rowwise_cosine": 0.472357592704104
+          },
+          "Myeloid cells": {
+            "n_rows": 75,
+            "n_compounds": 75,
+            "mean_rowwise_rmse": 0.8631986963422814,
+            "mean_rowwise_mae": 0.6231329871890806,
+            "mean_rowwise_pearson": 0.4857767375952635,
+            "mean_rowwise_spearman": 0.462524996894715,
+            "mean_rowwise_cosine": 0.486751535720697
+          }
+        }
+      },
+      "timaeus_pp_5seed": {
+        "overall": {
+          "mean_rowwise_rmse": 0.7668833502542513,
+          "mean_rowwise_mae": 0.5536242143996959,
+          "mean_rowwise_pearson": 0.47904672899597533,
+          "mean_rowwise_spearman": 0.45084018752228683,
+          "mean_rowwise_cosine": 0.48158302525771707
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 76,
+            "n_compounds": 76,
+            "mean_rowwise_rmse": 0.6719036623000566,
+            "mean_rowwise_mae": 0.48452762630078755,
+            "mean_rowwise_pearson": 0.47098148276905816,
+            "mean_rowwise_spearman": 0.43840728640779913,
+            "mean_rowwise_cosine": 0.4752050709568751
+          },
+          "Myeloid cells": {
+            "n_rows": 75,
+            "n_compounds": 75,
+            "mean_rowwise_rmse": 0.8631294340478352,
+            "mean_rowwise_mae": 0.623642090339923,
+            "mean_rowwise_pearson": 0.4872195118392515,
+            "mean_rowwise_spearman": 0.46343886065163437,
+            "mean_rowwise_cosine": 0.48804601894923677
+          }
+        }
+      },
+      "op_b_plus_op_a_r16_untruncated_1seed": {
+        "overall": {
+          "mean_rowwise_rmse": 0.7668692916085335,
+          "mean_rowwise_mae": 0.5542271631769381,
+          "mean_rowwise_pearson": 0.4780637631276195,
+          "mean_rowwise_spearman": 0.4499045489413091,
+          "mean_rowwise_cosine": 0.4805538325794024
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 76,
+            "n_compounds": 76,
+            "mean_rowwise_rmse": 0.6720279456423293,
+            "mean_rowwise_mae": 0.4850855583892192,
+            "mean_rowwise_pearson": 0.47051415557424364,
+            "mean_rowwise_spearman": 0.4378401903939958,
+            "mean_rowwise_cosine": 0.4746575271328733
+          },
+          "Myeloid cells": {
+            "n_rows": 75,
+            "n_compounds": 75,
+            "mean_rowwise_rmse": 0.862975188854287,
+            "mean_rowwise_mae": 0.6242906560284935,
+            "mean_rowwise_pearson": 0.4857140321150403,
+            "mean_rowwise_spearman": 0.46212976560258673,
+            "mean_rowwise_cosine": 0.48652875543188495
+          }
+        }
+      },
+      "op_b_plus_op_a_r16_untruncated_5seed": {
+        "overall": {
+          "mean_rowwise_rmse": 0.7661436489066413,
+          "mean_rowwise_mae": 0.5539822741109939,
+          "mean_rowwise_pearson": 0.4799120946441962,
+          "mean_rowwise_spearman": 0.4516744586849102,
+          "mean_rowwise_cosine": 0.4824371389945507
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 76,
+            "n_compounds": 76,
+            "mean_rowwise_rmse": 0.6711595029049328,
+            "mean_rowwise_mae": 0.484749378262655,
+            "mean_rowwise_pearson": 0.4722064591085772,
+            "mean_rowwise_spearman": 0.4395765253246314,
+            "mean_rowwise_cosine": 0.4763602364822901
+          },
+          "Myeloid cells": {
+            "n_rows": 75,
+            "n_compounds": 75,
+            "mean_rowwise_rmse": 0.8623942501883727,
+            "mean_rowwise_mae": 0.6241382752373106,
+            "mean_rowwise_pearson": 0.487720471986957,
+            "mean_rowwise_spearman": 0.463933697823326,
+            "mean_rowwise_cosine": 0.4885950668736413
+          }
+        }
+      },
+      "timaeus_pp_5seed_cli_output": {
+        "overall": {
+          "mean_rowwise_rmse": 0.7668833479275989,
+          "mean_rowwise_mae": 0.5536242142766905,
+          "mean_rowwise_pearson": 0.47904673052917407,
+          "mean_rowwise_spearman": 0.450840192897938,
+          "mean_rowwise_cosine": 0.4815830270919058
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 76,
+            "n_compounds": 76,
+            "mean_rowwise_rmse": 0.6719036623824681,
+            "mean_rowwise_mae": 0.48452762751944406,
+            "mean_rowwise_pearson": 0.4709814834462421,
+            "mean_rowwise_spearman": 0.43840726739450436,
+            "mean_rowwise_cosine": 0.4752050716249976
+          },
+          "Myeloid cells": {
+            "n_rows": 75,
+            "n_compounds": 75,
+            "mean_rowwise_rmse": 0.8631294292799984,
+            "mean_rowwise_mae": 0.6236420888573668,
+            "mean_rowwise_pearson": 0.4872195142398786,
+            "mean_rowwise_spearman": 0.4634388907414174,
+            "mean_rowwise_cosine": 0.48804602196503943
+          }
+        }
+      }
+    },
+    "per_seed_distributions": {
+      "operator_a_r4": {
+        "per_seed": [
+          {
+            "mean_rowwise_rmse": 0.7933544603107999,
+            "mean_rowwise_mae": 0.56651959427968,
+            "mean_rowwise_pearson": 0.4385881018423701,
+            "mean_rowwise_spearman": 0.41689872280958706,
+            "mean_rowwise_cosine": 0.4414562509593333
+          },
+          {
+            "mean_rowwise_rmse": 0.7955054344503489,
+            "mean_rowwise_mae": 0.5700510756873923,
+            "mean_rowwise_pearson": 0.4382759406366079,
+            "mean_rowwise_spearman": 0.41570266444570103,
+            "mean_rowwise_cosine": 0.4409091097473714
+          },
+          {
+            "mean_rowwise_rmse": 0.7957266125846444,
+            "mean_rowwise_mae": 0.5696271029588044,
+            "mean_rowwise_pearson": 0.43367640145307884,
+            "mean_rowwise_spearman": 0.4108547879273251,
+            "mean_rowwise_cosine": 0.4361779121493934
+          },
+          {
+            "mean_rowwise_rmse": 0.7963203834308983,
+            "mean_rowwise_mae": 0.5695526100013467,
+            "mean_rowwise_pearson": 0.43706492114052775,
+            "mean_rowwise_spearman": 0.41454604911658605,
+            "mean_rowwise_cosine": 0.4396267339030885
+          },
+          {
+            "mean_rowwise_rmse": 0.7968199874610754,
+            "mean_rowwise_mae": 0.570706361458084,
+            "mean_rowwise_pearson": 0.432827580831762,
+            "mean_rowwise_spearman": 0.4102266510444608,
+            "mean_rowwise_cosine": 0.4354475207237894
+          }
+        ],
+        "single_seed_mean": {
+          "mean_rowwise_rmse": 0.7955453756475535,
+          "mean_rowwise_mae": 0.5692913488770615,
+          "mean_rowwise_pearson": 0.4360865891808693,
+          "mean_rowwise_spearman": 0.413645775068732,
+          "mean_rowwise_cosine": 0.4387235054965952
+        },
+        "single_seed_std": {
+          "mean_rowwise_rmse": 0.001328516510890705,
+          "mean_rowwise_mae": 0.0016157859664388135,
+          "mean_rowwise_pearson": 0.0026663692129197804,
+          "mean_rowwise_spearman": 0.002962388166324114,
+          "mean_rowwise_cosine": 0.002751031941853665
+        }
+      },
+      "operator_a_r16_untruncated": {
+        "per_seed": [
+          {
+            "mean_rowwise_rmse": 0.7904096103702267,
+            "mean_rowwise_mae": 0.5657350340839779,
+            "mean_rowwise_pearson": 0.44638462563398074,
+            "mean_rowwise_spearman": 0.42372422475581156,
+            "mean_rowwise_cosine": 0.4488872129717169
+          },
+          {
+            "mean_rowwise_rmse": 0.7920179009611775,
+            "mean_rowwise_mae": 0.5680912737624935,
+            "mean_rowwise_pearson": 0.44208839747929546,
+            "mean_rowwise_spearman": 0.4196059345028203,
+            "mean_rowwise_cosine": 0.4447360200496333
+          },
+          {
+            "mean_rowwise_rmse": 0.7940354681795996,
+            "mean_rowwise_mae": 0.5707413904131942,
+            "mean_rowwise_pearson": 0.4401905203438202,
+            "mean_rowwise_spearman": 0.41685939102056235,
+            "mean_rowwise_cosine": 0.4428262474277513
+          },
+          {
+            "mean_rowwise_rmse": 0.7948017950233708,
+            "mean_rowwise_mae": 0.5704627242764082,
+            "mean_rowwise_pearson": 0.4398216111589497,
+            "mean_rowwise_spearman": 0.41758096428683095,
+            "mean_rowwise_cosine": 0.44236676589613855
+          },
+          {
+            "mean_rowwise_rmse": 0.7936537593722162,
+            "mean_rowwise_mae": 0.5702276386312403,
+            "mean_rowwise_pearson": 0.44015257830189575,
+            "mean_rowwise_spearman": 0.4170251076167886,
+            "mean_rowwise_cosine": 0.4428331319461265
+          }
+        ],
+        "single_seed_mean": {
+          "mean_rowwise_rmse": 0.7929837067813181,
+          "mean_rowwise_mae": 0.5690516122334628,
+          "mean_rowwise_pearson": 0.44172754658358837,
+          "mean_rowwise_spearman": 0.41895912443656275,
+          "mean_rowwise_cosine": 0.4443298756582733
+        },
+        "single_seed_std": {
+          "mean_rowwise_rmse": 0.0017620563686489537,
+          "mean_rowwise_mae": 0.0021302327445126717,
+          "mean_rowwise_pearson": 0.002752006688014326,
+          "mean_rowwise_spearman": 0.0028798077709312445,
+          "mean_rowwise_cosine": 0.002705975618367667
+        }
+      },
+      "timaeus_pp": {
+        "per_seed": [
+          {
+            "mean_rowwise_rmse": 0.7672667500607869,
+            "mean_rowwise_mae": 0.5536723826979733,
+            "mean_rowwise_pearson": 0.47688158152661947,
+            "mean_rowwise_spearman": 0.4490333162002854,
+            "mean_rowwise_cosine": 0.4795069021494316
+          },
+          {
+            "mean_rowwise_rmse": 0.7680534321511524,
+            "mean_rowwise_mae": 0.5550357399288297,
+            "mean_rowwise_pearson": 0.47755552049047656,
+            "mean_rowwise_spearman": 0.44961789380543293,
+            "mean_rowwise_cosine": 0.48008132337150333
+          },
+          {
+            "mean_rowwise_rmse": 0.7682376587951603,
+            "mean_rowwise_mae": 0.55490203479006,
+            "mean_rowwise_pearson": 0.4760146867696794,
+            "mean_rowwise_spearman": 0.4481764311901661,
+            "mean_rowwise_cosine": 0.4784987425640844
+          },
+          {
+            "mean_rowwise_rmse": 0.7680932075398744,
+            "mean_rowwise_mae": 0.5545131082499374,
+            "mean_rowwise_pearson": 0.4774623657085219,
+            "mean_rowwise_spearman": 0.4493580685530349,
+            "mean_rowwise_cosine": 0.47994941594510643
+          },
+          {
+            "mean_rowwise_rmse": 0.7684123326351621,
+            "mean_rowwise_mae": 0.5550743176578105,
+            "mean_rowwise_pearson": 0.47602099818616667,
+            "mean_rowwise_spearman": 0.4482006478581898,
+            "mean_rowwise_cosine": 0.4785456682745387
+          }
+        ],
+        "single_seed_mean": {
+          "mean_rowwise_rmse": 0.7680126762364272,
+          "mean_rowwise_mae": 0.5546395166649222,
+          "mean_rowwise_pearson": 0.4767870305362928,
+          "mean_rowwise_spearman": 0.4488772715214219,
+          "mean_rowwise_cosine": 0.47931641046093293
+        },
+        "single_seed_std": {
+          "mean_rowwise_rmse": 0.00044014048430845206,
+          "mean_rowwise_mae": 0.0005844415586073069,
+          "mean_rowwise_pearson": 0.0007481501770315197,
+          "mean_rowwise_spearman": 0.0006620109225956125,
+          "mean_rowwise_cosine": 0.0007557610559168968
+        }
+      },
+      "op_b_plus_op_a_r16_untruncated": {
+        "per_seed": [
+          {
+            "mean_rowwise_rmse": 0.7668692916085335,
+            "mean_rowwise_mae": 0.5542271631769381,
+            "mean_rowwise_pearson": 0.4780637631276195,
+            "mean_rowwise_spearman": 0.4499045489413091,
+            "mean_rowwise_cosine": 0.4805538325794024
+          },
+          {
+            "mean_rowwise_rmse": 0.767061403810591,
+            "mean_rowwise_mae": 0.5547558107776318,
+            "mean_rowwise_pearson": 0.47741449736632996,
+            "mean_rowwise_spearman": 0.4495673558817355,
+            "mean_rowwise_cosine": 0.47993666112051053
+          },
+          {
+            "mean_rowwise_rmse": 0.7674933121587911,
+            "mean_rowwise_mae": 0.5555041742679502,
+            "mean_rowwise_pearson": 0.4777425499449537,
+            "mean_rowwise_spearman": 0.4497180156266958,
+            "mean_rowwise_cosine": 0.480273191322696
+          },
+          {
+            "mean_rowwise_rmse": 0.7676532891647785,
+            "mean_rowwise_mae": 0.5551790597147688,
+            "mean_rowwise_pearson": 0.4778012074563071,
+            "mean_rowwise_spearman": 0.4501326147007276,
+            "mean_rowwise_cosine": 0.4802982976225876
+          },
+          {
+            "mean_rowwise_rmse": 0.7675425378453483,
+            "mean_rowwise_mae": 0.5554478373850806,
+            "mean_rowwise_pearson": 0.4772077036403348,
+            "mean_rowwise_spearman": 0.4491885489273597,
+            "mean_rowwise_cosine": 0.4797588306322639
+          }
+        ],
+        "single_seed_mean": {
+          "mean_rowwise_rmse": 0.7673239669176085,
+          "mean_rowwise_mae": 0.5550228090644739,
+          "mean_rowwise_pearson": 0.477645944307109,
+          "mean_rowwise_spearman": 0.4497022168155656,
+          "mean_rowwise_cosine": 0.4801641626554921
+        },
+        "single_seed_std": {
+          "mean_rowwise_rmse": 0.00033932772709230867,
+          "mean_rowwise_mae": 0.0005341152173647455,
+          "mean_rowwise_pearson": 0.00033676194483111155,
+          "mean_rowwise_spearman": 0.00035653625409638593,
+          "mean_rowwise_cosine": 0.0003153462726684197
+        }
+      }
+    },
+    "in_memory_compute_timings": {
+      "operator_b_compute_sec": 1.041630709078163,
+      "operator_a_r4_per_seed_sec": [
+        7.313780499855056,
+        6.642429334111512,
+        7.13387562497519,
+        8.208762207999825,
+        7.333248917013407
+      ],
+      "operator_a_r16_per_seed_sec": [
+        6.351923875045031,
+        6.663149958010763,
+        6.490625875070691,
+        7.694449166068807,
+        6.990216332953423
+      ]
+    },
+    "compound_cluster_bootstrap_95ci": {
+      "n_boot": 10000,
+      "cluster_column": "sm_name",
+      "n_clusters": 76,
+      "n_rows": 151,
+      "arms": {
+        "timaeus_pp_5seed": {
+          "mean_rowwise_rmse": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.7668833502542513,
+            "boot_se": 0.030094604240359243,
+            "ci95": [
+              0.7101679780998428,
+              0.827839258246591
+            ]
+          },
+          "mean_rowwise_mae": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.5536242143996959,
+            "boot_se": 0.02325515464961053,
+            "ci95": [
+              0.5113029761833732,
+              0.6011189100098688
+            ]
+          },
+          "mean_rowwise_pearson": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.47904672899597533,
+            "boot_se": 0.019542762016921834,
+            "ci95": [
+              0.4410551228879419,
+              0.5176582354476168
+            ]
+          },
+          "mean_rowwise_spearman": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.45084018752228683,
+            "boot_se": 0.017597459661010117,
+            "ci95": [
+              0.4167387179968253,
+              0.48579423838453517
+            ]
+          },
+          "mean_rowwise_cosine": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.48158302525771707,
+            "boot_se": 0.019050906184882737,
+            "ci95": [
+              0.4443621396889579,
+              0.5196224706581005
+            ]
+          }
+        },
+        "timaeus_pp_1seed": {
+          "mean_rowwise_rmse": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.7672667500607869,
+            "boot_se": 0.03042304234051481,
+            "ci95": [
+              0.7108883514582648,
+              0.8300789237527518
+            ]
+          },
+          "mean_rowwise_mae": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.5536723826979733,
+            "boot_se": 0.023012687213372917,
+            "ci95": [
+              0.5101471377994695,
+              0.6009539634578125
+            ]
+          },
+          "mean_rowwise_pearson": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.47688158152661947,
+            "boot_se": 0.01935771943327566,
+            "ci95": [
+              0.43892002772601557,
+              0.5152804225977174
+            ]
+          },
+          "mean_rowwise_spearman": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.4490333162002854,
+            "boot_se": 0.017857901198502623,
+            "ci95": [
+              0.41440914623272196,
+              0.48498470039539654
+            ]
+          },
+          "mean_rowwise_cosine": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.4795069021494316,
+            "boot_se": 0.01912344894570217,
+            "ci95": [
+              0.44300621177996397,
+              0.5174778281875101
+            ]
+          }
+        },
+        "operator_b_only": {
+          "mean_rowwise_rmse": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.7741151619284597,
+            "boot_se": 0.030069220872988238,
+            "ci95": [
+              0.71932095484219,
+              0.8376460923109538
+            ]
+          },
+          "mean_rowwise_mae": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.5675424425425549,
+            "boot_se": 0.022846102182696715,
+            "ci95": [
+              0.5262579165232314,
+              0.6161725683488934
+            ]
+          },
+          "mean_rowwise_pearson": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.46442710685813393,
+            "boot_se": 0.02070859314789457,
+            "ci95": [
+              0.42479738253008,
+              0.5064112414426737
+            ]
+          },
+          "mean_rowwise_spearman": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.4353495924009062,
+            "boot_se": 0.01894498166821062,
+            "ci95": [
+              0.39908782430163414,
+              0.4731015977571538
+            ]
+          },
+          "mean_rowwise_cosine": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.46677120674192774,
+            "boot_se": 0.020627413837370566,
+            "ci95": [
+              0.426625488296793,
+              0.5074458210989963
+            ]
+          }
+        },
+        "operator_a_r4_5seed": {
+          "mean_rowwise_rmse": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.790113302498579,
+            "boot_se": 0.03328588388031082,
+            "ci95": [
+              0.727483199816264,
+              0.8586915323872253
+            ]
+          },
+          "mean_rowwise_mae": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.5643226712186262,
+            "boot_se": 0.02463125130501128,
+            "ci95": [
+              0.5186413344303799,
+              0.6150939404091564
+            ]
+          },
+          "mean_rowwise_pearson": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.44840384680799766,
+            "boot_se": 0.01810974066305886,
+            "ci95": [
+              0.4138120691610819,
+              0.4847239710217302
+            ]
+          },
+          "mean_rowwise_spearman": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.425566597721279,
+            "boot_se": 0.016358779778346422,
+            "ci95": [
+              0.39433872261444797,
+              0.458933522681477
+            ]
+          },
+          "mean_rowwise_cosine": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.4511079742166625,
+            "boot_se": 0.017757057115311933,
+            "ci95": [
+              0.41730979947446095,
+              0.4866358352412288
+            ]
+          }
+        },
+        "operator_a_r4_1seed": {
+          "mean_rowwise_rmse": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.7933544603107999,
+            "boot_se": 0.03245799371644109,
+            "ci95": [
+              0.7313660157258227,
+              0.859542041839709
+            ]
+          },
+          "mean_rowwise_mae": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.56651959427968,
+            "boot_se": 0.024465962695819504,
+            "ci95": [
+              0.5212638276017219,
+              0.618269359880847
+            ]
+          },
+          "mean_rowwise_pearson": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.4385881018423701,
+            "boot_se": 0.018641577129151585,
+            "ci95": [
+              0.4028830777103761,
+              0.4760174238065346
+            ]
+          },
+          "mean_rowwise_spearman": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.41689872280958706,
+            "boot_se": 0.017070955374073615,
+            "ci95": [
+              0.3836104776866528,
+              0.4506275898579394
+            ]
+          },
+          "mean_rowwise_cosine": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.4414562509593333,
+            "boot_se": 0.018133762487591656,
+            "ci95": [
+              0.40627061038884626,
+              0.47691988614163305
+            ]
+          }
+        },
+        "operator_a_r16_untruncated_5seed": {
+          "mean_rowwise_rmse": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.7872977752419631,
+            "boot_se": 0.032002267562124376,
+            "ci95": [
+              0.7277676782290886,
+              0.8527703423544648
+            ]
+          },
+          "mean_rowwise_mae": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.5640098646896896,
+            "boot_se": 0.024465158938943625,
+            "ci95": [
+              0.5188283560288686,
+              0.61468268270023
+            ]
+          },
+          "mean_rowwise_pearson": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.45307349088458515,
+            "boot_se": 0.018404324404238264,
+            "ci95": [
+              0.4167694749423752,
+              0.4887048218496152
+            ]
+          },
+          "mean_rowwise_spearman": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.4297043146067691,
+            "boot_se": 0.016618801129125234,
+            "ci95": [
+              0.39789555358844675,
+              0.46267204791572997
+            ]
+          },
+          "mean_rowwise_cosine": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.4557346235488226,
+            "boot_se": 0.01803336130294902,
+            "ci95": [
+              0.42111243006547744,
+              0.49174564319741093
+            ]
+          }
+        },
+        "op_b_plus_op_a_r16_untruncated_5seed": {
+          "mean_rowwise_rmse": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.7661436489066413,
+            "boot_se": 0.030420955764954825,
+            "ci95": [
+              0.7104075837678809,
+              0.8287331517322764
+            ]
+          },
+          "mean_rowwise_mae": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.5539822741109939,
+            "boot_se": 0.02322758189402301,
+            "ci95": [
+              0.5112836166114273,
+              0.6017616742145839
+            ]
+          },
+          "mean_rowwise_pearson": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.4799120946441962,
+            "boot_se": 0.01946263832119563,
+            "ci95": [
+              0.4418961662370173,
+              0.5176325745957918
+            ]
+          },
+          "mean_rowwise_spearman": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.4516744586849102,
+            "boot_se": 0.01762474874765741,
+            "ci95": [
+              0.4175259093781522,
+              0.4860965128472059
+            ]
+          },
+          "mean_rowwise_cosine": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.4824371389945507,
+            "boot_se": 0.019156267094549952,
+            "ci95": [
+              0.44463785560217617,
+              0.5198350089419534
+            ]
+          }
+        },
+        "timaeus_pp_5seed_cli_output": {
+          "mean_rowwise_rmse": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.7668833479275989,
+            "boot_se": 0.03009460386286573,
+            "ci95": [
+              0.7101679751514075,
+              0.8278392558484241
+            ]
+          },
+          "mean_rowwise_mae": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.5536242142766905,
+            "boot_se": 0.023255154527738,
+            "ci95": [
+              0.5113029749929383,
+              0.6011189110334363
+            ]
+          },
+          "mean_rowwise_pearson": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.47904673052917407,
+            "boot_se": 0.019542761740587444,
+            "ci95": [
+              0.44105512168272437,
+              0.5176582309325948
+            ]
+          },
+          "mean_rowwise_spearman": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.450840192897938,
+            "boot_se": 0.01759745789852933,
+            "ci95": [
+              0.4167387096217756,
+              0.48579423181781656
+            ]
+          },
+          "mean_rowwise_cosine": {
+            "n_rows": 151,
+            "n_clusters": 76,
+            "n_boot": 10000,
+            "point_estimate": 0.4815830270919058,
+            "boot_se": 0.01905090590214352,
+            "ci95": [
+              0.44436214264208446,
+              0.5196224722254857
+            ]
+          }
+        }
+      },
+      "paired_comparisons": {
+        "timaeus_pp_5seed_vs_operator_b_only": {
+          "baseline_a": "operator_b_only",
+          "method_b": "timaeus_pp_5seed",
+          "delta_definition": "timaeus_pp_5seed - operator_b_only",
+          "metrics": {
+            "mean_rowwise_rmse": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.7741151619284597,
+              "mean_b": 0.7668833502542513,
+              "mean_delta_b_minus_a": -0.007231811674208577,
+              "boot_se_delta": 0.00328463088254268,
+              "ci95_delta": [
+                -0.013299480670019863,
+                -0.00032869328913781066
+              ],
+              "bootstrap_p_two_sided": 0.040195980401959805,
+              "compound_wilcoxon_p_two_sided": 1.0787748478941414e-05,
+              "compound_wins_b": 62,
+              "compound_losses_b": 14,
+              "compound_ties": 0,
+              "row_wins_b": 115,
+              "row_losses_b": 36,
+              "row_ties": 0
+            },
+            "mean_rowwise_mae": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.5675424425425549,
+              "mean_b": 0.5536242143996959,
+              "mean_delta_b_minus_a": -0.013918228142858972,
+              "boot_se_delta": 0.0024868559305176387,
+              "ci95_delta": [
+                -0.01864485053688549,
+                -0.008898327056131135
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 1.0678655173727444e-09,
+              "compound_wins_b": 67,
+              "compound_losses_b": 9,
+              "compound_ties": 0,
+              "row_wins_b": 132,
+              "row_losses_b": 19,
+              "row_ties": 0
+            },
+            "mean_rowwise_pearson": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.46442710685813393,
+              "mean_b": 0.47904672899597533,
+              "mean_delta_b_minus_a": 0.014619622137841333,
+              "boot_se_delta": 0.0025695876096895956,
+              "ci95_delta": [
+                0.009605730306387672,
+                0.019735047402421872
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 9.405492264836674e-08,
+              "compound_wins_b": 59,
+              "compound_losses_b": 17,
+              "compound_ties": 0,
+              "row_wins_b": 110,
+              "row_losses_b": 41,
+              "row_ties": 0
+            },
+            "mean_rowwise_spearman": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.4353495924009062,
+              "mean_b": 0.45084018752228683,
+              "mean_delta_b_minus_a": 0.015490595121380561,
+              "boot_se_delta": 0.0023074761408607117,
+              "ci95_delta": [
+                0.011093904514649398,
+                0.020106596369824557
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 2.4566957894585194e-09,
+              "compound_wins_b": 66,
+              "compound_losses_b": 10,
+              "compound_ties": 0,
+              "row_wins_b": 116,
+              "row_losses_b": 35,
+              "row_ties": 0
+            },
+            "mean_rowwise_cosine": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.46677120674192774,
+              "mean_b": 0.48158302525771707,
+              "mean_delta_b_minus_a": 0.014811818515789348,
+              "boot_se_delta": 0.0025630836617190644,
+              "ci95_delta": [
+                0.00982281476279957,
+                0.019916030708932782
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 7.06052103224763e-08,
+              "compound_wins_b": 60,
+              "compound_losses_b": 16,
+              "compound_ties": 0,
+              "row_wins_b": 109,
+              "row_losses_b": 42,
+              "row_ties": 0
+            }
+          }
+        },
+        "timaeus_pp_1seed_vs_operator_b_only": {
+          "baseline_a": "operator_b_only",
+          "method_b": "timaeus_pp_1seed",
+          "delta_definition": "timaeus_pp_1seed - operator_b_only",
+          "metrics": {
+            "mean_rowwise_rmse": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.7741151619284597,
+              "mean_b": 0.7672667500607869,
+              "mean_delta_b_minus_a": -0.006848411867672902,
+              "boot_se_delta": 0.0032693883747175806,
+              "ci95_delta": [
+                -0.012689079851838302,
+                8.429216515922795e-05
+              ],
+              "bootstrap_p_two_sided": 0.05419458054194581,
+              "compound_wilcoxon_p_two_sided": 8.28434905658773e-06,
+              "compound_wins_b": 60,
+              "compound_losses_b": 16,
+              "compound_ties": 0,
+              "row_wins_b": 108,
+              "row_losses_b": 43,
+              "row_ties": 0
+            },
+            "mean_rowwise_mae": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.5675424425425549,
+              "mean_b": 0.5536723826979733,
+              "mean_delta_b_minus_a": -0.013870059844581643,
+              "boot_se_delta": 0.002431984233795616,
+              "ci95_delta": [
+                -0.01838649361128742,
+                -0.008903746338284923
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 4.1291802062078595e-10,
+              "compound_wins_b": 69,
+              "compound_losses_b": 7,
+              "compound_ties": 0,
+              "row_wins_b": 134,
+              "row_losses_b": 17,
+              "row_ties": 0
+            },
+            "mean_rowwise_pearson": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.46442710685813393,
+              "mean_b": 0.47688158152661947,
+              "mean_delta_b_minus_a": 0.012454474668485385,
+              "boot_se_delta": 0.0025383515474726426,
+              "ci95_delta": [
+                0.00765452665983736,
+                0.017549409869779653
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 1.327130110759982e-06,
+              "compound_wins_b": 58,
+              "compound_losses_b": 18,
+              "compound_ties": 0,
+              "row_wins_b": 102,
+              "row_losses_b": 49,
+              "row_ties": 0
+            },
+            "mean_rowwise_spearman": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.4353495924009062,
+              "mean_b": 0.4490333162002854,
+              "mean_delta_b_minus_a": 0.013683723799379174,
+              "boot_se_delta": 0.00225497094912562,
+              "ci95_delta": [
+                0.00927303519939024,
+                0.018122862065291845
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 1.7189970297220765e-08,
+              "compound_wins_b": 65,
+              "compound_losses_b": 11,
+              "compound_ties": 0,
+              "row_wins_b": 113,
+              "row_losses_b": 38,
+              "row_ties": 0
+            },
+            "mean_rowwise_cosine": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.46677120674192774,
+              "mean_b": 0.4795069021494316,
+              "mean_delta_b_minus_a": 0.012735695407503885,
+              "boot_se_delta": 0.002523122319799046,
+              "ci95_delta": [
+                0.007807415604098978,
+                0.017773199131380698
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 8.721659527271282e-07,
+              "compound_wins_b": 58,
+              "compound_losses_b": 18,
+              "compound_ties": 0,
+              "row_wins_b": 102,
+              "row_losses_b": 49,
+              "row_ties": 0
+            }
+          }
+        },
+        "timaeus_pp_5seed_vs_operator_a_r4_5seed": {
+          "baseline_a": "operator_a_r4_5seed",
+          "method_b": "timaeus_pp_5seed",
+          "delta_definition": "timaeus_pp_5seed - operator_a_r4_5seed",
+          "metrics": {
+            "mean_rowwise_rmse": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.790113302498579,
+              "mean_b": 0.7668833502542513,
+              "mean_delta_b_minus_a": -0.023229952244327744,
+              "boot_se_delta": 0.005460265694997973,
+              "ci95_delta": [
+                -0.03484246668757228,
+                -0.013673874114068783
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 1.0919082489528955e-08,
+              "compound_wins_b": 60,
+              "compound_losses_b": 16,
+              "compound_ties": 0,
+              "row_wins_b": 110,
+              "row_losses_b": 41,
+              "row_ties": 0
+            },
+            "mean_rowwise_mae": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.5643226712186262,
+              "mean_b": 0.5536242143996959,
+              "mean_delta_b_minus_a": -0.010698456818930273,
+              "boot_se_delta": 0.003897244944134967,
+              "ci95_delta": [
+                -0.019146814582404924,
+                -0.00395357725170272
+              ],
+              "bootstrap_p_two_sided": 0.0011998800119988001,
+              "compound_wilcoxon_p_two_sided": 0.0018608341231307066,
+              "compound_wins_b": 47,
+              "compound_losses_b": 29,
+              "compound_ties": 0,
+              "row_wins_b": 92,
+              "row_losses_b": 59,
+              "row_ties": 0
+            },
+            "mean_rowwise_pearson": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.44840384680799766,
+              "mean_b": 0.47904672899597533,
+              "mean_delta_b_minus_a": 0.030642882187977637,
+              "boot_se_delta": 0.004538205102441921,
+              "ci95_delta": [
+                0.02206575633396791,
+                0.03974944163645522
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 2.305635477934468e-09,
+              "compound_wins_b": 61,
+              "compound_losses_b": 15,
+              "compound_ties": 0,
+              "row_wins_b": 123,
+              "row_losses_b": 28,
+              "row_ties": 0
+            },
+            "mean_rowwise_spearman": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.425566597721279,
+              "mean_b": 0.45084018752228683,
+              "mean_delta_b_minus_a": 0.025273589801007863,
+              "boot_se_delta": 0.004664448450533869,
+              "ci95_delta": [
+                0.016526408140199365,
+                0.0347611495910032
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 5.252425756055019e-07,
+              "compound_wins_b": 58,
+              "compound_losses_b": 18,
+              "compound_ties": 0,
+              "row_wins_b": 115,
+              "row_losses_b": 36,
+              "row_ties": 0
+            },
+            "mean_rowwise_cosine": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.4511079742166625,
+              "mean_b": 0.48158302525771707,
+              "mean_delta_b_minus_a": 0.030475051041054545,
+              "boot_se_delta": 0.004547060351069229,
+              "ci95_delta": [
+                0.021785502783794774,
+                0.039732174792371865
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 2.9700310019625e-09,
+              "compound_wins_b": 61,
+              "compound_losses_b": 15,
+              "compound_ties": 0,
+              "row_wins_b": 122,
+              "row_losses_b": 29,
+              "row_ties": 0
+            }
+          }
+        },
+        "operator_a_r4_5seed_vs_operator_a_r16_untruncated_5seed": {
+          "baseline_a": "operator_a_r16_untruncated_5seed",
+          "method_b": "operator_a_r4_5seed",
+          "delta_definition": "operator_a_r4_5seed - operator_a_r16_untruncated_5seed",
+          "metrics": {
+            "mean_rowwise_rmse": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.7872977752419631,
+              "mean_b": 0.790113302498579,
+              "mean_delta_b_minus_a": 0.0028155272566158887,
+              "boot_se_delta": 0.001375605255433737,
+              "ci95_delta": [
+                0.00021895645338577675,
+                0.00561992484289021
+              ],
+              "bootstrap_p_two_sided": 0.032596740325967405,
+              "compound_wilcoxon_p_two_sided": 0.03125753098542714,
+              "compound_wins_b": 28,
+              "compound_losses_b": 48,
+              "compound_ties": 0,
+              "row_wins_b": 63,
+              "row_losses_b": 88,
+              "row_ties": 0
+            },
+            "mean_rowwise_mae": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.5640098646896896,
+              "mean_b": 0.5643226712186262,
+              "mean_delta_b_minus_a": 0.00031280652893650636,
+              "boot_se_delta": 0.0010481254572387087,
+              "ci95_delta": [
+                -0.0017026985206273838,
+                0.0024286813281653506
+              ],
+              "bootstrap_p_two_sided": 0.7785221477852214,
+              "compound_wilcoxon_p_two_sided": 0.9545843244305737,
+              "compound_wins_b": 38,
+              "compound_losses_b": 38,
+              "compound_ties": 0,
+              "row_wins_b": 82,
+              "row_losses_b": 69,
+              "row_ties": 0
+            },
+            "mean_rowwise_pearson": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.45307349088458515,
+              "mean_b": 0.44840384680799766,
+              "mean_delta_b_minus_a": -0.00466964407658734,
+              "boot_se_delta": 0.002156084218863494,
+              "ci95_delta": [
+                -0.008755209181678925,
+                -0.00033737669329410275
+              ],
+              "bootstrap_p_two_sided": 0.0327967203279672,
+              "compound_wilcoxon_p_two_sided": 0.0025411611185390415,
+              "compound_wins_b": 24,
+              "compound_losses_b": 52,
+              "compound_ties": 0,
+              "row_wins_b": 51,
+              "row_losses_b": 100,
+              "row_ties": 0
+            },
+            "mean_rowwise_spearman": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.4297043146067691,
+              "mean_b": 0.425566597721279,
+              "mean_delta_b_minus_a": -0.004137716885490171,
+              "boot_se_delta": 0.0021951540513556076,
+              "ci95_delta": [
+                -0.008300301218538043,
+                0.0002743645884683627
+              ],
+              "bootstrap_p_two_sided": 0.0655934406559344,
+              "compound_wilcoxon_p_two_sided": 0.003010898390922512,
+              "compound_wins_b": 29,
+              "compound_losses_b": 47,
+              "compound_ties": 0,
+              "row_wins_b": 54,
+              "row_losses_b": 97,
+              "row_ties": 0
+            },
+            "mean_rowwise_cosine": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.4557346235488226,
+              "mean_b": 0.4511079742166625,
+              "mean_delta_b_minus_a": -0.004626649332160153,
+              "boot_se_delta": 0.0021315567393009336,
+              "ci95_delta": [
+                -0.008733030213706338,
+                -0.0003245946179253298
+              ],
+              "bootstrap_p_two_sided": 0.0357964203579642,
+              "compound_wilcoxon_p_two_sided": 0.0025849210300233284,
+              "compound_wins_b": 24,
+              "compound_losses_b": 52,
+              "compound_ties": 0,
+              "row_wins_b": 51,
+              "row_losses_b": 100,
+              "row_ties": 0
+            }
+          }
+        },
+        "timaeus_pp_5seed_vs_op_b_plus_op_a_r16_untruncated_5seed": {
+          "baseline_a": "op_b_plus_op_a_r16_untruncated_5seed",
+          "method_b": "timaeus_pp_5seed",
+          "delta_definition": "timaeus_pp_5seed - op_b_plus_op_a_r16_untruncated_5seed",
+          "metrics": {
+            "mean_rowwise_rmse": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.7661436489066413,
+              "mean_b": 0.7668833502542513,
+              "mean_delta_b_minus_a": 0.0007397013476099918,
+              "boot_se_delta": 0.0005252280691921209,
+              "ci95_delta": [
+                -0.00025636158566744524,
+                0.001781698856350674
+              ],
+              "bootstrap_p_two_sided": 0.15378462153784622,
+              "compound_wilcoxon_p_two_sided": 0.19376707324819564,
+              "compound_wins_b": 31,
+              "compound_losses_b": 45,
+              "compound_ties": 0,
+              "row_wins_b": 69,
+              "row_losses_b": 82,
+              "row_ties": 0
+            },
+            "mean_rowwise_mae": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.5539822741109939,
+              "mean_b": 0.5536242143996959,
+              "mean_delta_b_minus_a": -0.0003580597112979216,
+              "boot_se_delta": 0.0004003243436194729,
+              "ci95_delta": [
+                -0.0011243439636104532,
+                0.00044057060698110594
+              ],
+              "bootstrap_p_two_sided": 0.3565643435656434,
+              "compound_wilcoxon_p_two_sided": 0.11313231060450651,
+              "compound_wins_b": 44,
+              "compound_losses_b": 32,
+              "compound_ties": 0,
+              "row_wins_b": 88,
+              "row_losses_b": 63,
+              "row_ties": 0
+            },
+            "mean_rowwise_pearson": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.4799120946441962,
+              "mean_b": 0.47904672899597533,
+              "mean_delta_b_minus_a": -0.0008653656482209753,
+              "boot_se_delta": 0.0007052355896384571,
+              "ci95_delta": [
+                -0.002239673745733752,
+                0.0005268682855602499
+              ],
+              "bootstrap_p_two_sided": 0.22157784221577842,
+              "compound_wilcoxon_p_two_sided": 0.019816264765012127,
+              "compound_wins_b": 27,
+              "compound_losses_b": 49,
+              "compound_ties": 0,
+              "row_wins_b": 59,
+              "row_losses_b": 92,
+              "row_ties": 0
+            },
+            "mean_rowwise_spearman": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.4516744586849102,
+              "mean_b": 0.45084018752228683,
+              "mean_delta_b_minus_a": -0.000834271162623456,
+              "boot_se_delta": 0.0006811485088727283,
+              "ci95_delta": [
+                -0.0021440740336609696,
+                0.0005418167940784047
+              ],
+              "bootstrap_p_two_sided": 0.22517748225177484,
+              "compound_wilcoxon_p_two_sided": 0.01583717875514365,
+              "compound_wins_b": 26,
+              "compound_losses_b": 50,
+              "compound_ties": 0,
+              "row_wins_b": 62,
+              "row_losses_b": 89,
+              "row_ties": 0
+            },
+            "mean_rowwise_cosine": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.4824371389945507,
+              "mean_b": 0.48158302525771707,
+              "mean_delta_b_minus_a": -0.0008541137368335643,
+              "boot_se_delta": 0.0007008599188120238,
+              "ci95_delta": [
+                -0.002204092615746433,
+                0.000548568795364606
+              ],
+              "bootstrap_p_two_sided": 0.22257774222577742,
+              "compound_wilcoxon_p_two_sided": 0.020938072840000085,
+              "compound_wins_b": 27,
+              "compound_losses_b": 49,
+              "compound_ties": 0,
+              "row_wins_b": 60,
+              "row_losses_b": 91,
+              "row_ties": 0
+            }
+          }
+        },
+        "timaeus_pp_5seed_vs_timaeus_pp_1seed": {
+          "baseline_a": "timaeus_pp_1seed",
+          "method_b": "timaeus_pp_5seed",
+          "delta_definition": "timaeus_pp_5seed - timaeus_pp_1seed",
+          "metrics": {
+            "mean_rowwise_rmse": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.7672667500607869,
+              "mean_b": 0.7668833502542513,
+              "mean_delta_b_minus_a": -0.00038339980653567584,
+              "boot_se_delta": 0.0003668415064999962,
+              "ci95_delta": [
+                -0.0010890479835513544,
+                0.0003418035154288327
+              ],
+              "bootstrap_p_two_sided": 0.2947705229477052,
+              "compound_wilcoxon_p_two_sided": 0.20279501839411385,
+              "compound_wins_b": 41,
+              "compound_losses_b": 35,
+              "compound_ties": 0,
+              "row_wins_b": 89,
+              "row_losses_b": 62,
+              "row_ties": 0
+            },
+            "mean_rowwise_mae": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.5536723826979733,
+              "mean_b": 0.5536242143996959,
+              "mean_delta_b_minus_a": -4.81682982773267e-05,
+              "boot_se_delta": 0.00031619053714779325,
+              "ci95_delta": [
+                -0.0006703520332404676,
+                0.0005716251174509873
+              ],
+              "bootstrap_p_two_sided": 0.8751124887511249,
+              "compound_wilcoxon_p_two_sided": 0.7957373729909964,
+              "compound_wins_b": 38,
+              "compound_losses_b": 38,
+              "compound_ties": 0,
+              "row_wins_b": 85,
+              "row_losses_b": 66,
+              "row_ties": 0
+            },
+            "mean_rowwise_pearson": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.47688158152661947,
+              "mean_b": 0.47904672899597533,
+              "mean_delta_b_minus_a": 0.002165147469355945,
+              "boot_se_delta": 0.0006975817845416693,
+              "ci95_delta": [
+                0.0007793176405830206,
+                0.003523221047706755
+              ],
+              "bootstrap_p_two_sided": 0.0033996600339966003,
+              "compound_wilcoxon_p_two_sided": 0.0006959593901476597,
+              "compound_wins_b": 51,
+              "compound_losses_b": 25,
+              "compound_ties": 0,
+              "row_wins_b": 101,
+              "row_losses_b": 50,
+              "row_ties": 0
+            },
+            "mean_rowwise_spearman": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.4490333162002854,
+              "mean_b": 0.45084018752228683,
+              "mean_delta_b_minus_a": 0.0018068713220013837,
+              "boot_se_delta": 0.0006746216027863763,
+              "ci95_delta": [
+                0.0004822331370746805,
+                0.00311915082716556
+              ],
+              "bootstrap_p_two_sided": 0.0093990600939906,
+              "compound_wilcoxon_p_two_sided": 0.0020307211562018077,
+              "compound_wins_b": 49,
+              "compound_losses_b": 27,
+              "compound_ties": 0,
+              "row_wins_b": 99,
+              "row_losses_b": 52,
+              "row_ties": 0
+            },
+            "mean_rowwise_cosine": {
+              "n_rows": 151,
+              "n_clusters": 76,
+              "n_boot": 10000,
+              "mean_a": 0.4795069021494316,
+              "mean_b": 0.48158302525771707,
+              "mean_delta_b_minus_a": 0.002076123108285459,
+              "boot_se_delta": 0.0007006435695571196,
+              "ci95_delta": [
+                0.0006802716047077505,
+                0.0034407929478192196
+              ],
+              "bootstrap_p_two_sided": 0.0047995200479952005,
+              "compound_wilcoxon_p_two_sided": 0.0009385470339934064,
+              "compound_wins_b": 51,
+              "compound_losses_b": 25,
+              "compound_ties": 0,
+              "row_wins_b": 101,
+              "row_losses_b": 50,
+              "row_ties": 0
+            }
+          }
+        }
+      },
+      "external_comparison_note": "A paired compound-cluster significance test against upstream methods such as scape (published aggregate MRRMSE 0.7748) requires per-row prediction matrices, which are not distributed in the upstream OpenProblems v1.0.0 aggregate results table."
+    }
+  },
+  "five_fold_cv_inside_de_train": {
+    "n_folds": 5,
+    "n_oof_rows": 119,
+    "n_oof_compounds": 61,
+    "elapsed_seconds": 376.13651687512174,
+    "folds": [
+      {
+        "fold_idx": 0,
+        "n_train_rows": 378,
+        "n_val_rows": 24,
+        "n_val_compounds": 13,
+        "elapsed_sec": 101.04274687496945,
+        "timaeus_pp_5seed_mrrmse": 0.837591217808765,
+        "operator_b_only_mrrmse": 0.8700116910282429
+      },
+      {
+        "fold_idx": 1,
+        "n_train_rows": 378,
+        "n_val_rows": 24,
+        "n_val_compounds": 12,
+        "elapsed_sec": 72.04127787495963,
+        "timaeus_pp_5seed_mrrmse": 0.8099201247245736,
+        "operator_b_only_mrrmse": 0.811648081728503
+      },
+      {
+        "fold_idx": 2,
+        "n_train_rows": 378,
+        "n_val_rows": 24,
+        "n_val_compounds": 12,
+        "elapsed_sec": 68.13496749987826,
+        "timaeus_pp_5seed_mrrmse": 0.9000162431319735,
+        "operator_b_only_mrrmse": 0.9154043650896776
+      },
+      {
+        "fold_idx": 3,
+        "n_train_rows": 379,
+        "n_val_rows": 23,
+        "n_val_compounds": 12,
+        "elapsed_sec": 67.98913991590962,
+        "timaeus_pp_5seed_mrrmse": 0.7947996931063307,
+        "operator_b_only_mrrmse": 0.8158498417795726
+      },
+      {
+        "fold_idx": 4,
+        "n_train_rows": 378,
+        "n_val_rows": 24,
+        "n_val_compounds": 12,
+        "elapsed_sec": 65.50483233411796,
+        "timaeus_pp_5seed_mrrmse": 0.8604501512696251,
+        "operator_b_only_mrrmse": 0.859706486295412
+      }
+    ],
+    "single_variable_ablation_arms": {
+      "zeros": {
+        "overall": {
+          "mean_rowwise_rmse": 1.0054548612729504,
+          "mean_rowwise_mae": 0.6947303329819688,
+          "mean_rowwise_pearson": 0.0,
+          "mean_rowwise_spearman": 0.0,
+          "mean_rowwise_cosine": 0.0
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 61,
+            "n_compounds": 61,
+            "mean_rowwise_rmse": 0.9004272004057017,
+            "mean_rowwise_mae": 0.6174499048715395,
+            "mean_rowwise_pearson": 0.0,
+            "mean_rowwise_spearman": 0.0,
+            "mean_rowwise_cosine": 0.0
+          },
+          "Myeloid cells": {
+            "n_rows": 58,
+            "n_compounds": 58,
+            "mean_rowwise_rmse": 1.1159149873574703,
+            "mean_rowwise_mae": 0.7760080246153511,
+            "mean_rowwise_pearson": 0.0,
+            "mean_rowwise_spearman": 0.0,
+            "mean_rowwise_cosine": 0.0
+          }
+        }
+      },
+      "mean_per_cell_type_and_gene": {
+        "overall": {
+          "mean_rowwise_rmse": 0.9689170687234718,
+          "mean_rowwise_mae": 0.6975558639734121,
+          "mean_rowwise_pearson": 0.3060741213364763,
+          "mean_rowwise_spearman": 0.28086198240417726,
+          "mean_rowwise_cosine": 0.3090105163316551
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 61,
+            "n_compounds": 61,
+            "mean_rowwise_rmse": 0.8535838191561931,
+            "mean_rowwise_mae": 0.6102119297685634,
+            "mean_rowwise_pearson": 0.33946051521472664,
+            "mean_rowwise_spearman": 0.31368674004166397,
+            "mean_rowwise_cosine": 0.3433703324144571
+          },
+          "Myeloid cells": {
+            "n_rows": 58,
+            "n_compounds": 58,
+            "mean_rowwise_rmse": 1.0902158311994028,
+            "mean_rowwise_mae": 0.789417587878512,
+            "mean_rowwise_pearson": 0.2709608450162475,
+            "mean_rowwise_spearman": 0.24633939247509648,
+            "mean_rowwise_cosine": 0.27287346838250154
+          }
+        }
+      },
+      "mean_per_compound_and_gene": {
+        "overall": {
+          "mean_rowwise_rmse": 1.00034191280213,
+          "mean_rowwise_mae": 0.738416077290977,
+          "mean_rowwise_pearson": 0.29758687688272134,
+          "mean_rowwise_spearman": 0.27611409101332923,
+          "mean_rowwise_cosine": 0.29977721494324316
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 61,
+            "n_compounds": 61,
+            "mean_rowwise_rmse": 0.8823762026074986,
+            "mean_rowwise_mae": 0.6527065143967486,
+            "mean_rowwise_pearson": 0.34191675520339365,
+            "mean_rowwise_spearman": 0.3104406292182524,
+            "mean_rowwise_cosine": 0.3447301495765695
+          },
+          "Myeloid cells": {
+            "n_rows": 58,
+            "n_compounds": 58,
+            "mean_rowwise_rmse": 1.1244092976620013,
+            "mean_rowwise_mae": 0.8285588934383553,
+            "mean_rowwise_pearson": 0.25096407382132463,
+            "mean_rowwise_spearman": 0.24001204221159972,
+            "mean_rowwise_cosine": 0.2524991285185379
+          }
+        }
+      },
+      "operator_b_only": {
+        "overall": {
+          "mean_rowwise_rmse": 0.8548490868935649,
+          "mean_rowwise_mae": 0.6242297749895919,
+          "mean_rowwise_pearson": 0.4701329616152494,
+          "mean_rowwise_spearman": 0.44004784763082555,
+          "mean_rowwise_cosine": 0.4713075885859357
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 61,
+            "n_compounds": 61,
+            "mean_rowwise_rmse": 0.7385313249823473,
+            "mean_rowwise_mae": 0.5399500933959815,
+            "mean_rowwise_pearson": 0.49180080355673583,
+            "mean_rowwise_spearman": 0.45479427789503774,
+            "mean_rowwise_cosine": 0.4934522525259265
+          },
+          "Myeloid cells": {
+            "n_rows": 58,
+            "n_compounds": 58,
+            "mean_rowwise_rmse": 0.9771832847657077,
+            "mean_rowwise_mae": 0.712868750458734,
+            "mean_rowwise_pearson": 0.4473443692285137,
+            "mean_rowwise_spearman": 0.42453867097363684,
+            "mean_rowwise_cosine": 0.4480175109938763
+          }
+        }
+      },
+      "operator_a_r4_1seed": {
+        "overall": {
+          "mean_rowwise_rmse": 0.8665665385433308,
+          "mean_rowwise_mae": 0.61780244448185,
+          "mean_rowwise_pearson": 0.4435754827326381,
+          "mean_rowwise_spearman": 0.4210725534702798,
+          "mean_rowwise_cosine": 0.44522911146727107
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 61,
+            "n_compounds": 61,
+            "mean_rowwise_rmse": 0.7365305705945436,
+            "mean_rowwise_mae": 0.5264477247418696,
+            "mean_rowwise_pearson": 0.484317341794456,
+            "mean_rowwise_spearman": 0.4547818078423219,
+            "mean_rowwise_cosine": 0.4866055676933351
+          },
+          "Myeloid cells": {
+            "n_rows": 58,
+            "n_compounds": 58,
+            "mean_rowwise_rmse": 1.0033285048342966,
+            "mean_rowwise_mae": 0.7138824083463114,
+            "mean_rowwise_pearson": 0.40072628613313976,
+            "mean_rowwise_spearman": 0.38561971697554576,
+            "mean_rowwise_cosine": 0.4017124937122728
+          }
+        }
+      },
+      "operator_a_r4_5seed": {
+        "overall": {
+          "mean_rowwise_rmse": 0.8626034671789685,
+          "mean_rowwise_mae": 0.6137200093885831,
+          "mean_rowwise_pearson": 0.45535309228930776,
+          "mean_rowwise_spearman": 0.43243786803597,
+          "mean_rowwise_cosine": 0.4568914216339821
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 61,
+            "n_compounds": 61,
+            "mean_rowwise_rmse": 0.7334972609688821,
+            "mean_rowwise_mae": 0.5231094006464221,
+            "mean_rowwise_pearson": 0.4924395076723406,
+            "mean_rowwise_spearman": 0.46340636678179087,
+            "mean_rowwise_cosine": 0.4945976913760758
+          },
+          "Myeloid cells": {
+            "n_rows": 58,
+            "n_compounds": 58,
+            "mean_rowwise_rmse": 0.9983875806068176,
+            "mean_rowwise_mae": 0.7090173737553388,
+            "mean_rowwise_pearson": 0.4163484140416355,
+            "mean_rowwise_spearman": 0.3998675503895032,
+            "mean_rowwise_cosine": 0.41723482759488345
+          }
+        }
+      },
+      "operator_a_r16_untruncated_1seed": {
+        "overall": {
+          "mean_rowwise_rmse": 0.8654732540920949,
+          "mean_rowwise_mae": 0.618018380075736,
+          "mean_rowwise_pearson": 0.44743677356997075,
+          "mean_rowwise_spearman": 0.42477679453780925,
+          "mean_rowwise_cosine": 0.4490496988142437
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 61,
+            "n_compounds": 61,
+            "mean_rowwise_rmse": 0.7362525145698376,
+            "mean_rowwise_mae": 0.526769819968865,
+            "mean_rowwise_pearson": 0.48872444972806767,
+            "mean_rowwise_spearman": 0.4593655559345355,
+            "mean_rowwise_cosine": 0.49080044814373813
+          },
+          "Myeloid cells": {
+            "n_rows": 58,
+            "n_compounds": 58,
+            "mean_rowwise_rmse": 1.0013778249689518,
+            "mean_rowwise_mae": 0.7139866932915832,
+            "mean_rowwise_pearson": 0.40401352795542034,
+            "mean_rowwise_spearman": 0.3883989592757352,
+            "mean_rowwise_cosine": 0.40513942796770647
+          }
+        }
+      },
+      "operator_a_r16_untruncated_5seed": {
+        "overall": {
+          "mean_rowwise_rmse": 0.8599111551556182,
+          "mean_rowwise_mae": 0.6127844341813921,
+          "mean_rowwise_pearson": 0.45958812435595403,
+          "mean_rowwise_spearman": 0.43661643882606777,
+          "mean_rowwise_cosine": 0.4611068752296521
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 61,
+            "n_compounds": 61,
+            "mean_rowwise_rmse": 0.7317382179373138,
+            "mean_rowwise_mae": 0.5224716334248709,
+            "mean_rowwise_pearson": 0.49896848904630725,
+            "mean_rowwise_spearman": 0.4697833071815881,
+            "mean_rowwise_cosine": 0.5009655765406341
+          },
+          "Myeloid cells": {
+            "n_rows": 58,
+            "n_compounds": 58,
+            "mean_rowwise_rmse": 0.994713727057628,
+            "mean_rowwise_mae": 0.7077685867011814,
+            "mean_rowwise_pearson": 0.41817084425058276,
+            "mean_rowwise_spearman": 0.4017340427969861,
+            "mean_rowwise_cosine": 0.419186516954309
+          }
+        }
+      },
+      "timaeus_pp_1seed": {
+        "overall": {
+          "mean_rowwise_rmse": 0.8418603502683407,
+          "mean_rowwise_mae": 0.6059363430181346,
+          "mean_rowwise_pearson": 0.4837474356407772,
+          "mean_rowwise_spearman": 0.4550094775061195,
+          "mean_rowwise_cosine": 0.4851560506251562
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 61,
+            "n_compounds": 61,
+            "mean_rowwise_rmse": 0.722214309540408,
+            "mean_rowwise_mae": 0.5216312064590354,
+            "mean_rowwise_pearson": 0.5073705461883468,
+            "mean_rowwise_spearman": 0.4719223877116932,
+            "mean_rowwise_cosine": 0.5093471316296144
+          },
+          "Myeloid cells": {
+            "n_rows": 58,
+            "n_compounds": 58,
+            "mean_rowwise_rmse": 0.9676949793097873,
+            "mean_rowwise_mae": 0.6946020900889114,
+            "mean_rowwise_pearson": 0.45890244006488523,
+            "mean_rowwise_spearman": 0.43722176160025744,
+            "mean_rowwise_cosine": 0.45971370681012275
+          }
+        }
+      },
+      "timaeus_pp_5seed": {
+        "overall": {
+          "mean_rowwise_rmse": 0.8409399884696144,
+          "mean_rowwise_mae": 0.6049039883173478,
+          "mean_rowwise_pearson": 0.48639859660074825,
+          "mean_rowwise_spearman": 0.45729931158752485,
+          "mean_rowwise_cosine": 0.48774376418027676
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 61,
+            "n_compounds": 61,
+            "mean_rowwise_rmse": 0.7215961813252187,
+            "mean_rowwise_mae": 0.5207999757013633,
+            "mean_rowwise_pearson": 0.5094180926876728,
+            "mean_rowwise_spearman": 0.4737829334465719,
+            "mean_rowwise_cosine": 0.5113250584209734
+          },
+          "Myeloid cells": {
+            "n_rows": 58,
+            "n_compounds": 58,
+            "mean_rowwise_rmse": 0.9664567511559612,
+            "mean_rowwise_mae": 0.6933582084824352,
+            "mean_rowwise_pearson": 0.4621884369231206,
+            "mean_rowwise_spearman": 0.43996308859783734,
+            "mean_rowwise_cosine": 0.462942747823682
+          }
+        }
+      },
+      "op_b_plus_op_a_r16_untruncated_1seed": {
+        "overall": {
+          "mean_rowwise_rmse": 0.8413586707812523,
+          "mean_rowwise_mae": 0.6060617332437956,
+          "mean_rowwise_pearson": 0.48458740326730526,
+          "mean_rowwise_spearman": 0.4557838727557072,
+          "mean_rowwise_cosine": 0.48596544552850207
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 61,
+            "n_compounds": 61,
+            "mean_rowwise_rmse": 0.7218047374109127,
+            "mean_rowwise_mae": 0.5216455364864999,
+            "mean_rowwise_pearson": 0.5090286083782071,
+            "mean_rowwise_spearman": 0.4734753349640668,
+            "mean_rowwise_cosine": 0.5109071624593782
+          },
+          "Myeloid cells": {
+            "n_rows": 58,
+            "n_compounds": 58,
+            "mean_rowwise_rmse": 0.9670964282914374,
+            "mean_rowwise_mae": 0.6948442850057795,
+            "mean_rowwise_pearson": 0.45888199789204637,
+            "mean_rowwise_spearman": 0.43717733491588046,
+            "mean_rowwise_cosine": 0.4597336397908566
+          }
+        }
+      },
+      "op_b_plus_op_a_r16_untruncated_5seed": {
+        "overall": {
+          "mean_rowwise_rmse": 0.8401426950857721,
+          "mean_rowwise_mae": 0.6049223972665518,
+          "mean_rowwise_pearson": 0.4869728603534272,
+          "mean_rowwise_spearman": 0.45785752485377396,
+          "mean_rowwise_cosine": 0.4883067056575915
+        },
+        "by_cell_type": {
+          "B cells": {
+            "n_rows": 61,
+            "n_compounds": 61,
+            "mean_rowwise_rmse": 0.7207540526561337,
+            "mean_rowwise_mae": 0.5205690122667647,
+            "mean_rowwise_pearson": 0.51153659214889,
+            "mean_rowwise_spearman": 0.4757641420538343,
+            "mean_rowwise_cosine": 0.5133747844166233
+          },
+          "Myeloid cells": {
+            "n_rows": 58,
+            "n_compounds": 58,
+            "mean_rowwise_rmse": 0.9657066121238398,
+            "mean_rowwise_mae": 0.6936388883870179,
+            "mean_rowwise_pearson": 0.46113859070647506,
+            "mean_rowwise_spearman": 0.4390247033157795,
+            "mean_rowwise_cosine": 0.4619420021351613
+          }
+        }
+      }
+    },
+    "compound_cluster_bootstrap_95ci": {
+      "n_boot": 10000,
+      "cluster_column": "sm_name",
+      "n_clusters": 61,
+      "n_rows": 119,
+      "arms": {
+        "timaeus_pp_5seed": {
+          "mean_rowwise_rmse": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.8409399884696144,
+            "boot_se": 0.03337684395418317,
+            "ci95": [
+              0.7791582682519269,
+              0.9086806778685329
+            ]
+          },
+          "mean_rowwise_mae": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.6049039883173478,
+            "boot_se": 0.026154235298690785,
+            "ci95": [
+              0.5564851739609443,
+              0.6585190547606941
+            ]
+          },
+          "mean_rowwise_pearson": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.48639859660074825,
+            "boot_se": 0.02094450684048556,
+            "ci95": [
+              0.4454039051978015,
+              0.5277331996307366
+            ]
+          },
+          "mean_rowwise_spearman": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.45729931158752485,
+            "boot_se": 0.01940057498185324,
+            "ci95": [
+              0.4200146563753719,
+              0.4958159488107653
+            ]
+          },
+          "mean_rowwise_cosine": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.48774376418027676,
+            "boot_se": 0.0208762945887076,
+            "ci95": [
+              0.4480024039687719,
+              0.5290062947240375
+            ]
+          }
+        },
+        "timaeus_pp_1seed": {
+          "mean_rowwise_rmse": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.8418603502683407,
+            "boot_se": 0.03322172109137726,
+            "ci95": [
+              0.7781724999270272,
+              0.9077631614542828
+            ]
+          },
+          "mean_rowwise_mae": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.6059363430181346,
+            "boot_se": 0.025782684451174206,
+            "ci95": [
+              0.5572323267494295,
+              0.6578503573402179
+            ]
+          },
+          "mean_rowwise_pearson": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.4837474356407772,
+            "boot_se": 0.02125047163164428,
+            "ci95": [
+              0.4417477140953859,
+              0.5254905883443143
+            ]
+          },
+          "mean_rowwise_spearman": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.4550094775061195,
+            "boot_se": 0.01982699273497565,
+            "ci95": [
+              0.41625105141902685,
+              0.49452687334027684
+            ]
+          },
+          "mean_rowwise_cosine": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.4851560506251562,
+            "boot_se": 0.021188077407450705,
+            "ci95": [
+              0.4438658245699249,
+              0.5257157690502454
+            ]
+          }
+        },
+        "operator_b_only": {
+          "mean_rowwise_rmse": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.8548490868935649,
+            "boot_se": 0.033956236149604024,
+            "ci95": [
+              0.7917114557022261,
+              0.9243026514354834
+            ]
+          },
+          "mean_rowwise_mae": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.6242297749895919,
+            "boot_se": 0.026516896704216066,
+            "ci95": [
+              0.5758664005084703,
+              0.6793896054747202
+            ]
+          },
+          "mean_rowwise_pearson": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.4701329616152494,
+            "boot_se": 0.022068293637379423,
+            "ci95": [
+              0.4271512845592477,
+              0.5139978416248249
+            ]
+          },
+          "mean_rowwise_spearman": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.44004784763082555,
+            "boot_se": 0.02072488383546157,
+            "ci95": [
+              0.39959027137132147,
+              0.4816217225994209
+            ]
+          },
+          "mean_rowwise_cosine": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.4713075885859357,
+            "boot_se": 0.022252169401652498,
+            "ci95": [
+              0.427816485648452,
+              0.5150113551093851
+            ]
+          }
+        },
+        "operator_a_r4_5seed": {
+          "mean_rowwise_rmse": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.8626034671789685,
+            "boot_se": 0.03602995635296514,
+            "ci95": [
+              0.7950183699284281,
+              0.9370078288691311
+            ]
+          },
+          "mean_rowwise_mae": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.6137200093885831,
+            "boot_se": 0.028079223490148027,
+            "ci95": [
+              0.5622349330569465,
+              0.6717367382421409
+            ]
+          },
+          "mean_rowwise_pearson": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.45535309228930776,
+            "boot_se": 0.020537635658821853,
+            "ci95": [
+              0.4151649875188687,
+              0.4955649109774441
+            ]
+          },
+          "mean_rowwise_spearman": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.43243786803597,
+            "boot_se": 0.019009358237176244,
+            "ci95": [
+              0.3956429783678,
+              0.47044112031894575
+            ]
+          },
+          "mean_rowwise_cosine": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.4568914216339821,
+            "boot_se": 0.020370701867953544,
+            "ci95": [
+              0.4172996133888259,
+              0.4968894290907812
+            ]
+          }
+        },
+        "operator_a_r4_1seed": {
+          "mean_rowwise_rmse": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.8665665385433308,
+            "boot_se": 0.036194115256368994,
+            "ci95": [
+              0.7980911993781026,
+              0.939188622001709
+            ]
+          },
+          "mean_rowwise_mae": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.61780244448185,
+            "boot_se": 0.027880118973290166,
+            "ci95": [
+              0.5654946366377595,
+              0.6743966925894512
+            ]
+          },
+          "mean_rowwise_pearson": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.4435754827326381,
+            "boot_se": 0.021275664641502257,
+            "ci95": [
+              0.40291478746663273,
+              0.485238077809108
+            ]
+          },
+          "mean_rowwise_spearman": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.4210725534702798,
+            "boot_se": 0.020111482080386715,
+            "ci95": [
+              0.38180989349906846,
+              0.46143051360076254
+            ]
+          },
+          "mean_rowwise_cosine": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.44522911146727107,
+            "boot_se": 0.021348585657873013,
+            "ci95": [
+              0.4032359982556856,
+              0.48680939683402236
+            ]
+          }
+        },
+        "operator_a_r16_untruncated_5seed": {
+          "mean_rowwise_rmse": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.8599111551556182,
+            "boot_se": 0.03532003698958349,
+            "ci95": [
+              0.7928472622188133,
+              0.9319140413340891
+            ]
+          },
+          "mean_rowwise_mae": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.6127844341813921,
+            "boot_se": 0.027025016812894393,
+            "ci95": [
+              0.5617347621564087,
+              0.6677292039233995
+            ]
+          },
+          "mean_rowwise_pearson": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.45958812435595403,
+            "boot_se": 0.02112860210452993,
+            "ci95": [
+              0.41787518250787575,
+              0.5015223789910999
+            ]
+          },
+          "mean_rowwise_spearman": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.43661643882606777,
+            "boot_se": 0.019449133727304883,
+            "ci95": [
+              0.3996303740091974,
+              0.475276281562831
+            ]
+          },
+          "mean_rowwise_cosine": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.4611068752296521,
+            "boot_se": 0.020891327270850288,
+            "ci95": [
+              0.41980316628712167,
+              0.5026732707534672
+            ]
+          }
+        },
+        "op_b_plus_op_a_r16_untruncated_5seed": {
+          "mean_rowwise_rmse": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.8401426950857721,
+            "boot_se": 0.03342124557078687,
+            "ci95": [
+              0.7768932295215126,
+              0.9086888901914366
+            ]
+          },
+          "mean_rowwise_mae": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.6049223972665518,
+            "boot_se": 0.025977867739423992,
+            "ci95": [
+              0.5564979477811168,
+              0.6581504497111541
+            ]
+          },
+          "mean_rowwise_pearson": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.4869728603534272,
+            "boot_se": 0.020780909919941425,
+            "ci95": [
+              0.44636075569416206,
+              0.5280420331145057
+            ]
+          },
+          "mean_rowwise_spearman": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.45785752485377396,
+            "boot_se": 0.019820560099683467,
+            "ci95": [
+              0.4188745840274766,
+              0.4968416597697389
+            ]
+          },
+          "mean_rowwise_cosine": {
+            "n_rows": 119,
+            "n_clusters": 61,
+            "n_boot": 10000,
+            "point_estimate": 0.4883067056575915,
+            "boot_se": 0.021053533828862478,
+            "ci95": [
+              0.4459839176438459,
+              0.5291506537202331
+            ]
+          }
+        }
+      },
+      "paired_comparisons": {
+        "timaeus_pp_5seed_vs_operator_b_only": {
+          "baseline_a": "operator_b_only",
+          "method_b": "timaeus_pp_5seed",
+          "delta_definition": "timaeus_pp_5seed - operator_b_only",
+          "metrics": {
+            "mean_rowwise_rmse": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.8548490868935649,
+              "mean_b": 0.8409399884696144,
+              "mean_delta_b_minus_a": -0.013909098423950671,
+              "boot_se_delta": 0.0036621145373712414,
+              "ci95_delta": [
+                -0.021511454657488056,
+                -0.007220718363809303
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 9.50310509565928e-06,
+              "compound_wins_b": 49,
+              "compound_losses_b": 12,
+              "compound_ties": 0,
+              "row_wins_b": 93,
+              "row_losses_b": 26,
+              "row_ties": 0
+            },
+            "mean_rowwise_mae": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.6242297749895919,
+              "mean_b": 0.6049039883173478,
+              "mean_delta_b_minus_a": -0.019325786672244116,
+              "boot_se_delta": 0.0027749470187969803,
+              "ci95_delta": [
+                -0.024961055040931435,
+                -0.01419387061884295
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 1.826233411391082e-08,
+              "compound_wins_b": 53,
+              "compound_losses_b": 8,
+              "compound_ties": 0,
+              "row_wins_b": 104,
+              "row_losses_b": 15,
+              "row_ties": 0
+            },
+            "mean_rowwise_pearson": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.4701329616152494,
+              "mean_b": 0.48639859660074825,
+              "mean_delta_b_minus_a": 0.016265634985498757,
+              "boot_se_delta": 0.0033249379597390088,
+              "ci95_delta": [
+                0.009957102811455022,
+                0.022864837467218152
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 2.4443162595125226e-05,
+              "compound_wins_b": 44,
+              "compound_losses_b": 17,
+              "compound_ties": 0,
+              "row_wins_b": 88,
+              "row_losses_b": 31,
+              "row_ties": 0
+            },
+            "mean_rowwise_spearman": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.44004784763082555,
+              "mean_b": 0.45729931158752485,
+              "mean_delta_b_minus_a": 0.017251463956699225,
+              "boot_se_delta": 0.002979217349590368,
+              "ci95_delta": [
+                0.011628493200236272,
+                0.02334553241021829
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 3.738478128143947e-07,
+              "compound_wins_b": 49,
+              "compound_losses_b": 12,
+              "compound_ties": 0,
+              "row_wins_b": 93,
+              "row_losses_b": 26,
+              "row_ties": 0
+            },
+            "mean_rowwise_cosine": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.4713075885859357,
+              "mean_b": 0.48774376418027676,
+              "mean_delta_b_minus_a": 0.016436175594341098,
+              "boot_se_delta": 0.0033258071479149074,
+              "ci95_delta": [
+                0.010088260532567752,
+                0.023148662821367936
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 2.5233842611552472e-05,
+              "compound_wins_b": 44,
+              "compound_losses_b": 17,
+              "compound_ties": 0,
+              "row_wins_b": 89,
+              "row_losses_b": 30,
+              "row_ties": 0
+            }
+          }
+        },
+        "timaeus_pp_1seed_vs_operator_b_only": {
+          "baseline_a": "operator_b_only",
+          "method_b": "timaeus_pp_1seed",
+          "delta_definition": "timaeus_pp_1seed - operator_b_only",
+          "metrics": {
+            "mean_rowwise_rmse": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.8548490868935649,
+              "mean_b": 0.8418603502683407,
+              "mean_delta_b_minus_a": -0.01298873662522409,
+              "boot_se_delta": 0.0035643097799794494,
+              "ci95_delta": [
+                -0.020232903311343673,
+                -0.0061588931577379906
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 1.1982733126907155e-05,
+              "compound_wins_b": 49,
+              "compound_losses_b": 12,
+              "compound_ties": 0,
+              "row_wins_b": 89,
+              "row_losses_b": 30,
+              "row_ties": 0
+            },
+            "mean_rowwise_mae": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.6242297749895919,
+              "mean_b": 0.6059363430181346,
+              "mean_delta_b_minus_a": -0.01829343197145743,
+              "boot_se_delta": 0.002731743401227904,
+              "ci95_delta": [
+                -0.02384544439137934,
+                -0.013073846030600855
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 3.991396357862128e-08,
+              "compound_wins_b": 54,
+              "compound_losses_b": 7,
+              "compound_ties": 0,
+              "row_wins_b": 102,
+              "row_losses_b": 17,
+              "row_ties": 0
+            },
+            "mean_rowwise_pearson": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.4701329616152494,
+              "mean_b": 0.4837474356407772,
+              "mean_delta_b_minus_a": 0.013614474025527805,
+              "boot_se_delta": 0.0032080111953628043,
+              "ci95_delta": [
+                0.007431284259129977,
+                0.020034848730033996
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 0.0002985815526961812,
+              "compound_wins_b": 41,
+              "compound_losses_b": 20,
+              "compound_ties": 0,
+              "row_wins_b": 81,
+              "row_losses_b": 38,
+              "row_ties": 0
+            },
+            "mean_rowwise_spearman": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.44004784763082555,
+              "mean_b": 0.4550094775061195,
+              "mean_delta_b_minus_a": 0.014961629875293916,
+              "boot_se_delta": 0.0029074808654294183,
+              "ci95_delta": [
+                0.009443826237482819,
+                0.020834563629550332
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 5.1773196120951345e-06,
+              "compound_wins_b": 45,
+              "compound_losses_b": 16,
+              "compound_ties": 0,
+              "row_wins_b": 87,
+              "row_losses_b": 32,
+              "row_ties": 0
+            },
+            "mean_rowwise_cosine": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.4713075885859357,
+              "mean_b": 0.4851560506251562,
+              "mean_delta_b_minus_a": 0.013848462039220613,
+              "boot_se_delta": 0.0032448766658286577,
+              "ci95_delta": [
+                0.007496247522869347,
+                0.02028841381939734
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 0.0002746825091315339,
+              "compound_wins_b": 41,
+              "compound_losses_b": 20,
+              "compound_ties": 0,
+              "row_wins_b": 80,
+              "row_losses_b": 39,
+              "row_ties": 0
+            }
+          }
+        },
+        "timaeus_pp_5seed_vs_operator_a_r4_5seed": {
+          "baseline_a": "operator_a_r4_5seed",
+          "method_b": "timaeus_pp_5seed",
+          "delta_definition": "timaeus_pp_5seed - operator_a_r4_5seed",
+          "metrics": {
+            "mean_rowwise_rmse": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.8626034671789685,
+              "mean_b": 0.8409399884696144,
+              "mean_delta_b_minus_a": -0.021663478709354186,
+              "boot_se_delta": 0.004152742021910229,
+              "ci95_delta": [
+                -0.030523560230006998,
+                -0.01435491786140341
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 8.233196094095278e-08,
+              "compound_wins_b": 49,
+              "compound_losses_b": 12,
+              "compound_ties": 0,
+              "row_wins_b": 90,
+              "row_losses_b": 29,
+              "row_ties": 0
+            },
+            "mean_rowwise_mae": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.6137200093885831,
+              "mean_b": 0.6049039883173478,
+              "mean_delta_b_minus_a": -0.008816021071235396,
+              "boot_se_delta": 0.002890188247649929,
+              "ci95_delta": [
+                -0.015164411333957179,
+                -0.003830952323865584
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 0.002908367632768012,
+              "compound_wins_b": 38,
+              "compound_losses_b": 23,
+              "compound_ties": 0,
+              "row_wins_b": 73,
+              "row_losses_b": 46,
+              "row_ties": 0
+            },
+            "mean_rowwise_pearson": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.45535309228930776,
+              "mean_b": 0.48639859660074825,
+              "mean_delta_b_minus_a": 0.03104550431144036,
+              "boot_se_delta": 0.0052518501826844,
+              "ci95_delta": [
+                0.02068185853005999,
+                0.041306148183433686
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 3.336716552442298e-07,
+              "compound_wins_b": 50,
+              "compound_losses_b": 11,
+              "compound_ties": 0,
+              "row_wins_b": 92,
+              "row_losses_b": 27,
+              "row_ties": 0
+            },
+            "mean_rowwise_spearman": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.43243786803597,
+              "mean_b": 0.45729931158752485,
+              "mean_delta_b_minus_a": 0.024861443551554823,
+              "boot_se_delta": 0.005152122609700997,
+              "ci95_delta": [
+                0.015138077436794626,
+                0.03516171513831671
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 2.0830789312925765e-05,
+              "compound_wins_b": 47,
+              "compound_losses_b": 14,
+              "compound_ties": 0,
+              "row_wins_b": 86,
+              "row_losses_b": 33,
+              "row_ties": 0
+            },
+            "mean_rowwise_cosine": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.4568914216339821,
+              "mean_b": 0.48774376418027676,
+              "mean_delta_b_minus_a": 0.030852342546294667,
+              "boot_se_delta": 0.005282276716990146,
+              "ci95_delta": [
+                0.020594373014278848,
+                0.04126591534392241
+              ],
+              "bootstrap_p_two_sided": 0.00019998000199980003,
+              "compound_wilcoxon_p_two_sided": 3.738478128143947e-07,
+              "compound_wins_b": 50,
+              "compound_losses_b": 11,
+              "compound_ties": 0,
+              "row_wins_b": 92,
+              "row_losses_b": 27,
+              "row_ties": 0
+            }
+          }
+        },
+        "operator_a_r4_5seed_vs_operator_a_r16_untruncated_5seed": {
+          "baseline_a": "operator_a_r16_untruncated_5seed",
+          "method_b": "operator_a_r4_5seed",
+          "delta_definition": "operator_a_r4_5seed - operator_a_r16_untruncated_5seed",
+          "metrics": {
+            "mean_rowwise_rmse": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.8599111551556182,
+              "mean_b": 0.8626034671789685,
+              "mean_delta_b_minus_a": 0.0026923120233502927,
+              "boot_se_delta": 0.0009610976992360978,
+              "ci95_delta": [
+                0.0008453011380711339,
+                0.004582190977673265
+              ],
+              "bootstrap_p_two_sided": 0.0045995400459954,
+              "compound_wilcoxon_p_two_sided": 0.013343543953062621,
+              "compound_wins_b": 22,
+              "compound_losses_b": 39,
+              "compound_ties": 0,
+              "row_wins_b": 47,
+              "row_losses_b": 72,
+              "row_ties": 0
+            },
+            "mean_rowwise_mae": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.6127844341813921,
+              "mean_b": 0.6137200093885831,
+              "mean_delta_b_minus_a": 0.000935575207191285,
+              "boot_se_delta": 0.0007149013511694323,
+              "ci95_delta": [
+                -0.0004654350864988476,
+                0.002366202918699246
+              ],
+              "bootstrap_p_two_sided": 0.19118088191180882,
+              "compound_wilcoxon_p_two_sided": 0.27021999852930767,
+              "compound_wins_b": 26,
+              "compound_losses_b": 35,
+              "compound_ties": 0,
+              "row_wins_b": 54,
+              "row_losses_b": 65,
+              "row_ties": 0
+            },
+            "mean_rowwise_pearson": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.45958812435595403,
+              "mean_b": 0.45535309228930776,
+              "mean_delta_b_minus_a": -0.004235032066646287,
+              "boot_se_delta": 0.0020168733763721546,
+              "ci95_delta": [
+                -0.008324794136686237,
+                -0.0003880269628411525
+              ],
+              "bootstrap_p_two_sided": 0.031996800319968,
+              "compound_wilcoxon_p_two_sided": 0.012307690422580602,
+              "compound_wins_b": 22,
+              "compound_losses_b": 39,
+              "compound_ties": 0,
+              "row_wins_b": 49,
+              "row_losses_b": 70,
+              "row_ties": 0
+            },
+            "mean_rowwise_spearman": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.43661643882606777,
+              "mean_b": 0.43243786803597,
+              "mean_delta_b_minus_a": -0.004178570790097809,
+              "boot_se_delta": 0.0019398633469462478,
+              "ci95_delta": [
+                -0.008050344461384178,
+                -0.0004957864773365092
+              ],
+              "bootstrap_p_two_sided": 0.026597340265973404,
+              "compound_wilcoxon_p_two_sided": 0.012307690422580602,
+              "compound_wins_b": 22,
+              "compound_losses_b": 39,
+              "compound_ties": 0,
+              "row_wins_b": 50,
+              "row_losses_b": 69,
+              "row_ties": 0
+            },
+            "mean_rowwise_cosine": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.4611068752296521,
+              "mean_b": 0.4568914216339821,
+              "mean_delta_b_minus_a": -0.004215453595670083,
+              "boot_se_delta": 0.0020228787169820047,
+              "ci95_delta": [
+                -0.008228479883207804,
+                -0.0003572371838781975
+              ],
+              "bootstrap_p_two_sided": 0.031596840315968405,
+              "compound_wilcoxon_p_two_sided": 0.01111344938693345,
+              "compound_wins_b": 22,
+              "compound_losses_b": 39,
+              "compound_ties": 0,
+              "row_wins_b": 50,
+              "row_losses_b": 69,
+              "row_ties": 0
+            }
+          }
+        },
+        "timaeus_pp_5seed_vs_op_b_plus_op_a_r16_untruncated_5seed": {
+          "baseline_a": "op_b_plus_op_a_r16_untruncated_5seed",
+          "method_b": "timaeus_pp_5seed",
+          "delta_definition": "timaeus_pp_5seed - op_b_plus_op_a_r16_untruncated_5seed",
+          "metrics": {
+            "mean_rowwise_rmse": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.8401426950857721,
+              "mean_b": 0.8409399884696144,
+              "mean_delta_b_minus_a": 0.0007972933838422092,
+              "boot_se_delta": 0.00042208039858123624,
+              "ci95_delta": [
+                -5.506073272277727e-06,
+                0.0016339530815059824
+              ],
+              "bootstrap_p_two_sided": 0.051994800519948,
+              "compound_wilcoxon_p_two_sided": 0.15812215911147787,
+              "compound_wins_b": 28,
+              "compound_losses_b": 33,
+              "compound_ties": 0,
+              "row_wins_b": 57,
+              "row_losses_b": 62,
+              "row_ties": 0
+            },
+            "mean_rowwise_mae": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.6049223972665518,
+              "mean_b": 0.6049039883173478,
+              "mean_delta_b_minus_a": -1.840894920410011e-05,
+              "boot_se_delta": 0.00030704584755386757,
+              "ci95_delta": [
+                -0.0005948396316496651,
+                0.0005968742628893208
+              ],
+              "bootstrap_p_two_sided": 0.9513048695130487,
+              "compound_wilcoxon_p_two_sided": 0.6848698469621812,
+              "compound_wins_b": 32,
+              "compound_losses_b": 29,
+              "compound_ties": 0,
+              "row_wins_b": 62,
+              "row_losses_b": 57,
+              "row_ties": 0
+            },
+            "mean_rowwise_pearson": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.4869728603534272,
+              "mean_b": 0.48639859660074825,
+              "mean_delta_b_minus_a": -0.0005742637526790288,
+              "boot_se_delta": 0.0008050595649454076,
+              "ci95_delta": [
+                -0.002227448159953625,
+                0.0009619448220987386
+              ],
+              "bootstrap_p_two_sided": 0.47615238476152383,
+              "compound_wilcoxon_p_two_sided": 0.3946810809063762,
+              "compound_wins_b": 27,
+              "compound_losses_b": 34,
+              "compound_ties": 0,
+              "row_wins_b": 55,
+              "row_losses_b": 64,
+              "row_ties": 0
+            },
+            "mean_rowwise_spearman": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.45785752485377396,
+              "mean_b": 0.45729931158752485,
+              "mean_delta_b_minus_a": -0.0005582132662491632,
+              "boot_se_delta": 0.0007389418506238244,
+              "ci95_delta": [
+                -0.0020213825789208465,
+                0.0008749965268813353
+              ],
+              "bootstrap_p_two_sided": 0.45035496450354967,
+              "compound_wilcoxon_p_two_sided": 0.40270872729281104,
+              "compound_wins_b": 30,
+              "compound_losses_b": 31,
+              "compound_ties": 0,
+              "row_wins_b": 57,
+              "row_losses_b": 62,
+              "row_ties": 0
+            },
+            "mean_rowwise_cosine": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.4883067056575915,
+              "mean_b": 0.48774376418027676,
+              "mean_delta_b_minus_a": -0.0005629414773147119,
+              "boot_se_delta": 0.0008035853354543235,
+              "ci95_delta": [
+                -0.0021804255449976583,
+                0.0009538637625247495
+              ],
+              "bootstrap_p_two_sided": 0.49095090490950904,
+              "compound_wilcoxon_p_two_sided": 0.39868273810784227,
+              "compound_wins_b": 27,
+              "compound_losses_b": 34,
+              "compound_ties": 0,
+              "row_wins_b": 55,
+              "row_losses_b": 64,
+              "row_ties": 0
+            }
+          }
+        },
+        "timaeus_pp_5seed_vs_timaeus_pp_1seed": {
+          "baseline_a": "timaeus_pp_1seed",
+          "method_b": "timaeus_pp_5seed",
+          "delta_definition": "timaeus_pp_5seed - timaeus_pp_1seed",
+          "metrics": {
+            "mean_rowwise_rmse": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.8418603502683407,
+              "mean_b": 0.8409399884696144,
+              "mean_delta_b_minus_a": -0.0009203617987265814,
+              "boot_se_delta": 0.0005364629247392499,
+              "ci95_delta": [
+                -0.001972481995088235,
+                0.00012093878526479045
+              ],
+              "bootstrap_p_two_sided": 0.08599140085991401,
+              "compound_wilcoxon_p_two_sided": 0.21268672932803978,
+              "compound_wins_b": 34,
+              "compound_losses_b": 27,
+              "compound_ties": 0,
+              "row_wins_b": 66,
+              "row_losses_b": 53,
+              "row_ties": 0
+            },
+            "mean_rowwise_mae": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.6059363430181346,
+              "mean_b": 0.6049039883173478,
+              "mean_delta_b_minus_a": -0.001032354700786673,
+              "boot_se_delta": 0.00042951768478617484,
+              "ci95_delta": [
+                -0.0018749666695527557,
+                -0.00018478553263517376
+              ],
+              "bootstrap_p_two_sided": 0.018598140185981403,
+              "compound_wilcoxon_p_two_sided": 0.02621114291469981,
+              "compound_wins_b": 35,
+              "compound_losses_b": 26,
+              "compound_ties": 0,
+              "row_wins_b": 70,
+              "row_losses_b": 49,
+              "row_ties": 0
+            },
+            "mean_rowwise_pearson": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.4837474356407772,
+              "mean_b": 0.48639859660074825,
+              "mean_delta_b_minus_a": 0.002651160959970955,
+              "boot_se_delta": 0.0012988302473784957,
+              "ci95_delta": [
+                0.00017761193731067554,
+                0.005231428096558585
+              ],
+              "bootstrap_p_two_sided": 0.0367963203679632,
+              "compound_wilcoxon_p_two_sided": 0.027699179898994324,
+              "compound_wins_b": 37,
+              "compound_losses_b": 24,
+              "compound_ties": 0,
+              "row_wins_b": 73,
+              "row_losses_b": 46,
+              "row_ties": 0
+            },
+            "mean_rowwise_spearman": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.4550094775061195,
+              "mean_b": 0.45729931158752485,
+              "mean_delta_b_minus_a": 0.002289834081405307,
+              "boot_se_delta": 0.0012190143511127086,
+              "ci95_delta": [
+                -3.888503304083702e-05,
+                0.0047266045262328105
+              ],
+              "bootstrap_p_two_sided": 0.05499450054994501,
+              "compound_wilcoxon_p_two_sided": 0.07427433401018538,
+              "compound_wins_b": 34,
+              "compound_losses_b": 27,
+              "compound_ties": 0,
+              "row_wins_b": 70,
+              "row_losses_b": 49,
+              "row_ties": 0
+            },
+            "mean_rowwise_cosine": {
+              "n_rows": 119,
+              "n_clusters": 61,
+              "n_boot": 10000,
+              "mean_a": 0.4851560506251562,
+              "mean_b": 0.48774376418027676,
+              "mean_delta_b_minus_a": 0.002587713555120489,
+              "boot_se_delta": 0.0012797445350917684,
+              "ci95_delta": [
+                9.875635334715246e-05,
+                0.005120355534551033
+              ],
+              "bootstrap_p_two_sided": 0.041995800419958006,
+              "compound_wilcoxon_p_two_sided": 0.02821112189461123,
+              "compound_wins_b": 37,
+              "compound_losses_b": 24,
+              "compound_ties": 0,
+              "row_wins_b": 73,
+              "row_losses_b": 46,
+              "row_ties": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "published_upstream_reference_table": {
+    "source": "openproblems_v1.0.0_published_seqera_cloud",
+    "url": "https://openproblems.bio/benchmarks/perturbation_prediction/?version=v1.0.0",
+    "hardware_matched": false,
+    "note": "Published OpenProblems v1.0.0 metrics, durations, and peak memory were measured on Seqera Cloud containers and are NOT hardware-matched to local CPU runs. Do not compute cross-hardware speedup ratios or claim an unsubmitted official leaderboard rank.",
+    "methods": [
+      {
+        "method_name": "nn_retraining_with_pseudolabels",
+        "regime": "transductive_test_pseudolabels",
+        "mean_rowwise_rmse": 0.7562,
+        "mean_rowwise_mae": 0.5464,
+        "mean_rowwise_pearson": 0.4909,
+        "mean_rowwise_spearman": 0.4627,
+        "mean_rowwise_cosine": 0.4941,
+        "upstream_seqera_wall_sec": 2546.0,
+        "upstream_seqera_peak_mem_mb": 52736.0
+      },
+      {
+        "method_name": "scape",
+        "regime": "inductive",
+        "mean_rowwise_rmse": 0.7748,
+        "mean_rowwise_mae": 0.5722,
+        "mean_rowwise_pearson": 0.4728,
+        "mean_rowwise_spearman": 0.4417,
+        "mean_rowwise_cosine": 0.4758,
+        "upstream_seqera_wall_sec": 8392.0,
+        "upstream_seqera_peak_mem_mb": 44237.0
+      },
+      {
+        "method_name": "lstm_gru_cnn_ensemble",
+        "regime": "inductive",
+        "mean_rowwise_rmse": 0.7921,
+        "mean_rowwise_mae": 0.5756,
+        "mean_rowwise_pearson": 0.4514,
+        "mean_rowwise_spearman": 0.4247,
+        "mean_rowwise_cosine": 0.4552,
+        "upstream_seqera_wall_sec": 6026.0,
+        "upstream_seqera_peak_mem_mb": 50279.0
+      },
+      {
+        "method_name": "py_boost",
+        "regime": "inductive",
+        "mean_rowwise_rmse": 0.7957,
+        "mean_rowwise_mae": 0.5609,
+        "mean_rowwise_pearson": 0.4607,
+        "mean_rowwise_spearman": 0.439,
+        "mean_rowwise_cosine": 0.4638,
+        "upstream_seqera_wall_sec": 151.0,
+        "upstream_seqera_peak_mem_mb": 22221.0
+      },
+      {
+        "method_name": "mean_per_cell_type_and_gene",
+        "regime": "control",
+        "mean_rowwise_rmse": 0.8925,
+        "mean_rowwise_mae": 0.6437,
+        "mean_rowwise_pearson": 0.2972,
+        "mean_rowwise_spearman": 0.2806,
+        "mean_rowwise_cosine": 0.3017,
+        "upstream_seqera_wall_sec": 3.0,
+        "upstream_seqera_peak_mem_mb": 5735.0
+      },
+      {
+        "method_name": "jn_ap_op2",
+        "regime": "inductive",
+        "mean_rowwise_rmse": 0.8965,
+        "mean_rowwise_mae": 0.6518,
+        "mean_rowwise_pearson": 0.3267,
+        "mean_rowwise_spearman": 0.3054,
+        "mean_rowwise_cosine": 0.3289,
+        "upstream_seqera_wall_sec": 3061.0,
+        "upstream_seqera_peak_mem_mb": 16077.0
+      },
+      {
+        "method_name": "transformer_ensemble",
+        "regime": "inductive",
+        "mean_rowwise_rmse": 0.8988,
+        "mean_rowwise_mae": 0.6339,
+        "mean_rowwise_pearson": 0.2212,
+        "mean_rowwise_spearman": 0.2164,
+        "mean_rowwise_cosine": 0.2267,
+        "upstream_seqera_wall_sec": 3933.0,
+        "upstream_seqera_peak_mem_mb": 18944.0
+      },
+      {
+        "method_name": "mean_per_gene",
+        "regime": "control",
+        "mean_rowwise_rmse": 0.8992,
+        "mean_rowwise_mae": 0.6356,
+        "mean_rowwise_pearson": 0.2198,
+        "mean_rowwise_spearman": 0.2117,
+        "mean_rowwise_cosine": 0.2264,
+        "upstream_seqera_wall_sec": 5.3,
+        "upstream_seqera_peak_mem_mb": 5632.0
+      },
+      {
+        "method_name": "zeros",
+        "regime": "control",
+        "mean_rowwise_rmse": 0.9179,
+        "mean_rowwise_mae": 0.6351,
+        "mean_rowwise_pearson": 0.0,
+        "mean_rowwise_spearman": 0.0,
+        "mean_rowwise_cosine": 0.0,
+        "upstream_seqera_wall_sec": 5.8,
+        "upstream_seqera_peak_mem_mb": 5837.0
+      },
+      {
+        "method_name": "mean_per_compound_and_gene",
+        "regime": "control",
+        "mean_rowwise_rmse": 0.9428,
+        "mean_rowwise_mae": 0.6979,
+        "mean_rowwise_pearson": 0.2594,
+        "mean_rowwise_spearman": 0.2425,
+        "mean_rowwise_cosine": 0.2628,
+        "upstream_seqera_wall_sec": 6.4,
+        "upstream_seqera_peak_mem_mb": 5940.0
+      },
+      {
+        "method_name": "sample",
+        "regime": "control",
+        "mean_rowwise_rmse": 1.3636,
+        "mean_rowwise_mae": 0.9633,
+        "mean_rowwise_pearson": 0.0524,
+        "mean_rowwise_spearman": 0.0562,
+        "mean_rowwise_cosine": 0.0547,
+        "upstream_seqera_wall_sec": 8.9,
+        "upstream_seqera_peak_mem_mb": 3584.0
+      }
+    ]
+  },
+  "historical_note": {
+    "summary": "Prior pre-rename component builds used earlier HMAC-SHA256 seed derivation namespaces with identical architecture and hyperparameters; renaming the seed namespace string changed the deterministic pseudo-random draws for Operator A's neural flow training.",
+    "prior_seed_namespace_records": [
+      {
+        "stage": "initial_pre_rename_component",
+        "de_test_mrrmse_5seed": 0.767077,
+        "de_test_mrrmse_1seed": 0.767687,
+        "note": "Original development seed namespace prior to repository packaging rename."
+      },
+      {
+        "stage": "intermediate_pre_release_component",
+        "de_test_mrrmse_5seed": 0.767182,
+        "de_test_mrrmse_1seed": 0.768951,
+        "note": "Intermediate pre-release seed namespace prior to canonical `viash_timaeus` namespace."
+      },
+      {
+        "stage": "legacy_v2_prototype_kernel_weight_0.65",
+        "de_train_5fold_cv_mrrmse": 0.854743,
+        "de_test_mrrmse_5seed": 0.780076,
+        "de_test_mrrmse_1seed_mean": 0.780442,
+        "note": "Older v2 exploratory prototype (`src/spectral_bridge_world_model_v2.py` with kernel weight 0.65) previously stored in `runs/results_perturbation_prediction.json` before this audit replaced it with direct verification of shipped `script.py`."
+      }
+    ]
+  }
+}
