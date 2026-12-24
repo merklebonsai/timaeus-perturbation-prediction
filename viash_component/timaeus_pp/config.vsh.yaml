@@ -39,6 +39,9 @@ description: |
   2 CPU threads (~1,587.6 MiB / 1.55 GiB peak RSS measured locally on `neurips-2023-data`), and
   dynamically adapts to arbitrary source and target cell-type splits present in `de_train.h5ad` and
   `id_map.csv`.
+references:
+  doi:
+    - 10.5281/zenodo.25614320
 links:
   repository: https://github.com/merklebonsai/timaeus-perturbation-prediction
 arguments:
